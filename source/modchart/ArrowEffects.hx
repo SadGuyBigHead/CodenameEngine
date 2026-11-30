@@ -2457,7 +2457,7 @@ final class PerPlayerData
 	{
 		inline function colVec():Vector<Float>
 		{
-			return new Vector<Float>(PlayState.instance.strumLines.members[player].data.keyCount ?? 4);
+			return new Vector<Float>(PlayState.instance.strumLines.members[player % PlayState.instance.strumLines.length].data.keyCount ?? 4);
 		}
 
 		inline function dimVec():Vector<Float>

@@ -457,7 +457,7 @@ final class NoteRenderer extends flixel.FlxBasic
 			else if (note.hold.invalid || note.sustainLength <= 0 || note.held && mods.conductor.songPosition > note.endTime)
 				continue;
 			final hold = note.hold;
-			final clip = note.held;
+			final clip = note.held && !note.holdMiss;
 
 			final startYOffset = (clip ? getYOffset(pn, hold.column, mods.conductor.curBeatFloat, mods.conductor.songPosition) : note.__distance);
 			final endYOffset = getYOffset(pn, hold.column, hold.endBeat, hold.endMs);
@@ -930,13 +930,13 @@ final class NoteRenderer extends flixel.FlxBasic
 	public inline function splashAdded(splash:Splash)
 	{
 		for (m in 0...playerMult)
-			splashes[splash.strum.strumLine.ID + (m * mods.players)].push(splash);
+			splashes[splash.strum.strumLine.ID + (m * game.strumLines.length)].push(splash);
 	}
 
 	public inline function splashKilled(splash:Splash)
 	{
 		for (m in 0...playerMult)
-			splashes[splash.strum.strumLine.ID + (m * mods.players)].remove(splash);
+			splashes[splash.strum.strumLine.ID + (m * game.strumLines.length)].remove(splash);
 	}
 
 	override function destroy()

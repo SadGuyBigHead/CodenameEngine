@@ -26,18 +26,14 @@ class PlayField
 
 	public var proxies:Array<PlayField> = [];
 
-	public var strumLine(get, never):StrumLine;
-
-	function get_strumLine()
-	{
-		return PlayState.instance.strumLines.members[player];
-	}
+	public var strumLine:StrumLine;
 
 	public var active:Bool;
 
 	public function new(player:Int, mods:ArrowEffects)
 	{
 		this.player = player;
+		strumLine = PlayState.instance.strumLines.members[player % PlayState.instance.strumLines.length];
 		final size = ArrowEffects.ARROW_SIZE * (strumLine.data.strumScale ?? 1.0) * (strumLine.data.strumSpacing ?? 1.0);
 		final lanes = strumLine.data.keyCount ?? 4;
 		final ofsY = (ArrowEffects.ARROW_SIZE * .5);
