@@ -979,7 +979,7 @@ class PlayState extends MusicBeatState
 			switch (SONG.meta.name)
 			{
 				default:
-					var normal = 'songs/${SONG.meta.name}/scripts';
+					var normal = 'songs/${SONG.meta.name.toLowerCase()}/scripts';
 					var scriptsFolders:Array<String> = [normal, normal + '/$difficulty/', 'data/charts/', 'songs/'];
 
 					for (folder in scriptsFolders)
