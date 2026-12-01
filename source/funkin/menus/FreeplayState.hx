@@ -23,6 +23,7 @@ import flixel.text.FlxBitmapText;
 import dave.DaveBitmapText;
 import funkin.backend.shaders.CustomShader;
 import flixel.util.FlxSort;
+import flixel.util.FlxTimer;
 
 using StringTools;
 
@@ -52,6 +53,11 @@ class FreeplayState extends MusicBeatState
 	 * Assigned FreeplaySonglist item.
 	 */
 	public var songList:FreeplaySonglist;
+
+	/**
+	 * Leaving with back or selecting.
+	 */
+	public var leaving:Bool;
 
 	/**
 	 * Background.
@@ -117,7 +123,7 @@ class FreeplayState extends MusicBeatState
 
 	override function create()
 	{
-		//CoolUtil.playMenuSong();
+		// CoolUtil.playMenuSong();
 
 		accstrhead = TU.translate("freeplay.acchead");
 		songList = FreeplaySonglist.get();
@@ -387,12 +393,7 @@ class FreeplayState extends MusicBeatState
 
 		if (controls.BACK || FlxG.mouse.justPressedRight)
 		{
-			CoolUtil.playMenuSFX(CANCEL, 0.7);
-			if (FlxG.sound.music != null)
-			{
-				FlxG.sound.music.stop();
-			}
-			FlxG.switchState(new MainMenuState());
+			leave();
 		}
 
 		#if sys
@@ -452,16 +453,32 @@ class FreeplayState extends MusicBeatState
 		if (event.cancelled)
 			return;
 
+		leaving = true;
+
+		CoolUtil.playMenuSFX(CONFIRM, 0.7);
 		#if PRELOAD_ALL
 		autoplayShouldPlay = false;
 		#end
-
 		Options.freeplayLastSong = curSong.name;
 		Options.freeplayLastVariation = curSong.variant;
 
 		PlayState.loadSong(event.song, "normal", event.variant, event.opponentMode, event.coopMode);
 
-		FlxG.switchState(new PlayState());
+		FlxTimer.wait(.6, () -> FlxG.switchState(new PlayState()));
+	}
+
+	/**
+	 * Leaves LEAVES
+	 */
+	public function leave():Void
+	{
+		CoolUtil.playMenuSFX(CANCEL, 0.7);
+		if (FlxG.sound.music != null)
+		{
+			FlxG.sound.music.stop();
+		}
+		FlxG.switchState(new MainMenuState());
+		leaving = true;
 	}
 
 	public function convertChart()
@@ -624,10 +641,12 @@ class FreeplayState extends MusicBeatState
 		if (event.cancelled)
 			return;
 
-		final idleAlpha = #if PRELOAD_ALL songInstPlaying ? event.idlePlayingAlpha : #end
+		final idleAlpha = leaving ? 0.0 : #if PRELOAD_ALL songInstPlaying ? event.idlePlayingAlpha : #end
 		event.idleAlpha;
 		final selectedAlpha = #if PRELOAD_ALL songInstPlaying ? event.selectedPlayingAlpha : #end
 		event.selectedAlpha;
+
+		final leavingScale = 1.2;
 
 		for (i in 0...iconArray.length)
 			iconArray[i].alpha = lerp(iconArray[i].alpha, idleAlpha, event.lerp);
@@ -641,9 +660,20 @@ class FreeplayState extends MusicBeatState
 			item.alpha = lerp(item.alpha, idleAlpha, event.lerp);
 
 			if (item.targetY == 0)
+			{
 				item.alpha = selectedAlpha;
+				if (leaving)
+				{
+					// @formatter:off
+					item.scale.set(
+						lerp(item.scale.x, leavingScale, event.lerp),
+						lerp(item.scale.y, leavingScale, event.lerp)
+					);
+					// @formatter:on
+				}
+			}
 
-			if (songs[i]._isHeader)
+			if (songs[i]._isHeader && !leaving)
 			{
 				item.alpha = 1;
 				iconArray[i].alpha = 1;
