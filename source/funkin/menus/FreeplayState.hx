@@ -21,7 +21,7 @@ import funkin.backend.assets.IModsAssetLibrary;
 import funkin.backend.assets.AssetSource;
 import flixel.text.FlxBitmapText;
 import dave.DaveBitmapText;
-import funkin.backend.shaders.CustomShader;
+import funkin.backend.shaders.FunkinShader;
 import flixel.util.FlxSort;
 import flixel.util.FlxTimer;
 
@@ -95,7 +95,7 @@ class FreeplayState extends MusicBeatState
 
 	public var interpColorTwo:FlxInterpolateColor;
 
-	public var bgShader = new CustomShader("stillgradient");
+	public var bgShader = FunkinShader.fromFile("stillgradient");
 
 	public var accstrhead = "Best Accuracy";
 
