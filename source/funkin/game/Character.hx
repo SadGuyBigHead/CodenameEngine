@@ -52,6 +52,8 @@ class Character extends FunkinSprite implements IBeatReceiver implements IOffset
 	public var iconColor:Null<FlxColor> = null;
 	public var gameOverCharacter:String = Character.FALLBACK_DEAD_CHARACTER;
 	public var defaultAimFPS:Float = 24;
+	public var defaultScale:Float = 1;
+
 
 	/*
 		Whether to use the center or the top-left of the character as the camera origin point.
@@ -507,8 +509,8 @@ class Character extends FunkinSprite implements IBeatReceiver implements IOffset
 			missTintMix = Std.parseFloat(xml.x.get("missTintMix")).getDefaultFloat(.5);
 		if (xml.x.exists("scale"))
 		{
-			var scale:Float = Std.parseFloat(xml.x.get("scale")).getDefaultFloat(1);
-			this.scale.set(scale, scale);
+			defaultScale = Std.parseFloat(xml.x.get("scale")).getDefaultFloat(1);
+			this.scale.set(defaultScale, defaultScale);
 			updateHitbox();
 		}
 		if (xml.x.exists("antialiasing"))
@@ -873,7 +875,7 @@ class Character extends FunkinSprite implements IBeatReceiver implements IOffset
 	}
 
 	public static function clearCache(){
-		for (frame in cachedFrames) frame.destroy();
+		// for (frame in cachedFrames) frame.destroy(); TODO: Look into why it crashes
 		cachedFrames.clear();
 	}
 }

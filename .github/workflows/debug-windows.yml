@@ -12,7 +12,6 @@ jobs:
     name: Windows Debug Build
     permissions: write-all
     runs-on: windows-2022
-    needs: build # since its low priority, it'll run after, so actions will concentrate first on normal builds
     steps:
       - uses: Swatinem/rust-cache@v2
       - name: Pulling the new commit
@@ -35,13 +34,9 @@ jobs:
           haxelib --global update haxelib
           cargo install hmm-rs
           hmm-rs install
-          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-vscheck
+          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-vscheck --no-gitcheck
       - name: Building the game
         run: |
-          haxelib run lime setup -alias -y -nocffi
-          haxelib run lime rebuild hxcpp
-          haxelib run lime rebuild tools
-          haxelib run lime rebuild windows -nocolor -release
           haxelib run lime build windows -debug -DACTION_BUILD
       - name: Uploading artifact (entire build)
         uses: actions/upload-artifact@v7

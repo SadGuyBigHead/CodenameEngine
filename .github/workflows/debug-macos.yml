@@ -34,12 +34,9 @@ jobs:
           haxelib --global update haxelib
           cargo install hmm-rs
           hmm-rs install
-          haxe -cp commandline -D analyzer-optimize --run Main setup -si
+          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-lime-rebuild --no-gitcheck
       - name: Building the game
         run: |
-          haxelib run lime setup -alias -y -nocffi
-          haxelib run lime rebuild hxcpp
-          haxelib run lime rebuild tools
           arch -x86_64 haxelib run lime rebuild mac -nocolor -release
           arch -x86_64 haxelib run lime build mac -debug -DCOMPILE_EXPERIMENTAL -DACTION_BUILD
       - name: Tar files
@@ -103,12 +100,9 @@ jobs:
           haxelib --global update haxelib
           cargo install hmm-rs
           hmm-rs install
-          haxe -cp commandline -D analyzer-optimize --run Main setup -si
+          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-lime-rebuild --no-gitcheck
       - name: Building the game
         run: |
-          haxelib run lime setup -alias -y -nocffi
-          haxelib run lime rebuild hxcpp
-          haxelib run lime rebuild tools
           haxelib run lime rebuild mac -nocolor -release
           haxelib run lime build mac -debug -DCOMPILE_EXPERIMENTAL -DACTION_BUILD
       - name: Tar files
@@ -182,7 +176,9 @@ jobs:
           lipo -create "$INTEL/VsDnB" "$ARM/VsDnB" -output "$BIN/VsDnB"
           lipo -create "$INTEL/lime.ndll" "$ARM/lime.ndll" -output "$BIN/lime.ndll"
       - name: Tar files
-        run: tar -zcvf VsDnB.tar.gz VsDnB.app
+        run: |
+          cp "CodenameEngine.app/Contents/Resources/IF IT CRASHES AT STARTUP.txt" .
+         tar -zcvf VsDnB.tar.gz VsDnB.app "IF IT CRASHES AT STARTUP.txt"
       - name: Uploading Universal Mac OS bundle (entire build)
         uses: actions/upload-artifact@v7
         with:
