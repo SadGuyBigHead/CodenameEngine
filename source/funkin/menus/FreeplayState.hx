@@ -104,6 +104,11 @@ class FreeplayState extends MusicBeatState
 	var tempacolor:FlxColor;
 	var tempaSlect:Int = -1;
 
+	var mouseSelected:Int;
+	var mouseDragging:Bool;
+	var lastMouseDistance:Float;
+	var mouseDistance:Float;
+
 	public var vinylGraphic:FlxSprite;
 
 	var curVinylId:String;
@@ -339,16 +344,21 @@ class FreeplayState extends MusicBeatState
 
 			changeCoopMode((controls.CHANGE_MODE ? 1 : 0));
 
-			if (FlxG.mouse.justPressed && grpSongs != null)
+			if (FlxG.mouse.pressed)
 			{
-				for (index => sprite in grpSongs.members)
+				if (FlxG.mouse.justPressed)
 				{
-					if (curSelected != index && FlxG.mouse.overlaps(sprite))
-					{
-						changeSelection(index - curSelected);
-						selectedAnotherSong = true;
-						break;
-					}
+					mouseSelected = curSelected;
+					mouseDragging = true;
+					mouseDistance = lastMouseDistance = .0;
+				}
+
+				mouseDistance += FlxG.mouse.deltaY;
+				final moveDistance:Float = mouseDistance - lastMouseDistance;
+				if (Math.abs(moveDistance) >= 120 * 1.3)
+				{
+					lastMouseDistance = mouseDistance;
+					changeSelection(-Math.floor(moveDistance / (120 * 1.3)));
 				}
 			}
 
@@ -392,7 +402,8 @@ class FreeplayState extends MusicBeatState
 
 		if ((controls.ACCEPT
 			|| (!selectedAnotherSong
-				&& FlxG.mouse.justPressed
+				&& FlxG.mouse.justReleased
+				&& mouseSelected == curSelected
 				&& grpSongs?.members[curSelected] != null
 				&& FlxG.mouse.overlaps(grpSongs.members[curSelected]))) #if PRELOAD_ALL && !dontPlaySongThisFrame #end)
 		{
