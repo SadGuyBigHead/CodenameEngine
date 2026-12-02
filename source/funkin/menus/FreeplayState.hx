@@ -363,6 +363,7 @@ class FreeplayState extends MusicBeatState
 				final moveDistance:Float = mouseDistance - lastMouseDistance;
 				if (Math.abs(moveDistance) >= 120 * 1.3)
 				{
+					mouseSelected = -1;
 					lastMouseDistance = mouseDistance;
 					changeSelection(-Math.floor(moveDistance / (120 * 1.3)));
 				}
