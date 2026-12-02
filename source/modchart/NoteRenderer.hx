@@ -127,7 +127,7 @@ final class NoteRenderer extends flixel.FlxBasic
 		}
 
 		// final luaPath = ''
-		modchart = new Modchart(game.timeline, mods, "songs/" + PlayState.SONG.meta.name + "/modchart.lua");
+		modchart = new Modchart(game.timeline, mods, "songs/" + PlayState.SONG.meta.name.toLowerCase() + "/modchart.lua");
 		mods.active = modchart.active;
 
 		wavyHolds = new Vector<Bool>(mods.players);
