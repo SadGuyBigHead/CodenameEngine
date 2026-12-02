@@ -1087,11 +1087,10 @@ class PlayState extends MusicBeatState
 			var strXPos:Float = StrumLine.calculateStartingXPos(strOffset, strScale, strSpacing, keyCount);
 			var startingPos:FlxPoint = strumLine.strumPos != null ? FlxPoint.get(strumLine.strumPos[0] == 0 ? strXPos : strumLine.strumPos[0],
 				strumLine.strumPos[1]) : FlxPoint.get(strXPos, this.strumLine.y);
-			var strLine = new StrumLine(chars, startingPos, strumLine.strumScale == null ? 1 : strumLine.strumScale, strumLine.type == 2 || (!coopMode
+			var strLine = new StrumLine(strumLine, chars, startingPos, strumLine.strumScale == null ? 1 : strumLine.strumScale, strumLine.type == 2 || (!coopMode
 				&& !((strumLine.type == 1 && !opponentMode) || (strumLine.type == 0 && opponentMode))), strumLine.type != 1,
 				coopMode ? ((strumLine.type == 1) != opponentMode ? controlsP1 : controlsP2) : controls, strumLine.vocalsSuffix);
 			strLine.cameras = [camHUD];
-			strLine.data = strumLine;
 			strLine.visible = (strumLine.visible != false && (!canCenter || !strLine.cpu));
 			strLine.vocals.group = FlxG.sound.defaultMusicGroup;
 			strLine.ID = i;

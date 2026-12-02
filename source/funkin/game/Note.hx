@@ -37,6 +37,8 @@ class Note extends StrumLineSprite
 
 	public var holdMissTime:Float;
 
+	public var holdMissBeatTime:Float;
+
 	// who cares
 	public var extra:Map<String, Dynamic> = [];
 

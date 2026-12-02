@@ -352,7 +352,7 @@ final class NoteRenderer extends flixel.FlxBasic
 				continue;
 			final hold = note.hold;
 
-			final startY = ((note.held && !note.holdMiss) ? .0 : note.__distance);
+			final startY = ((note.held && !note.holdMiss) ? Math.max(.0, note.__distance) : note.__distance);
 			final endY = note.strum.getDistance(note, hold.endMs);
 
 			var capY = endY - hold.capHeight;
@@ -449,25 +449,26 @@ final class NoteRenderer extends flixel.FlxBasic
 			if (!note?.exists)
 				continue;
 			// now, get distance from y offset!
-			note.__distance = getYOffset(pn, note.noteData, note.beatTime, note.strumTime);
+			note.__distance = getYOffset(pn, note.noteData, note.holdMiss ? note.holdMissBeatTime : note.beatTime, note.holdMiss ? note.holdMissTime : note.strumTime);
 			note.__dark = getMissDark(note);
-
+			
+			final holdComplete:Bool = note.held && !note.holdMiss && mods.conductor.songPosition > note.endTime;
 			if (note.__distance > strumLine.drawDistanceMax)
 				break;
-			else if (note.hold.invalid || note.sustainLength <= 0 || note.held && mods.conductor.songPosition > note.endTime)
+			else if (note.hold.invalid || note.sustainLength <= 0 || holdComplete)
 				continue;
 			final hold = note.hold;
-			final clip = note.held && !note.holdMiss;
+			final endYOffset:Float = (note.sustainLength <= .0 || hold.invalid) ? note.__distance : getYOffset(pn, hold.column, hold.endBeat, hold.endMs);
+			final clip = note.held && !note.holdMiss && mods.conductor.songPosition >= note.strumTime;
 
 			final startYOffset = (clip ? getYOffset(pn, hold.column, mods.conductor.curBeatFloat, mods.conductor.songPosition) : note.__distance);
-			final endYOffset = getYOffset(pn, hold.column, hold.endBeat, hold.endMs);
 
 			final dist = endYOffset - startYOffset;
 			final bodyDist = dist - hold.capHeight;
 			final endRatio = bodyDist / dist;
 
-			final capBeat = FlxMath.lerp(clip ? mods.conductor.curBeatFloat : hold.startBeat, hold.endBeat, endRatio);
-			final capMs = FlxMath.lerp(clip ? mods.conductor.songPosition : hold.startMs, hold.endMs, endRatio);
+			final capBeat = FlxMath.lerp(clip ? mods.conductor.curBeatFloat : (note.holdMiss ? note.holdMissBeatTime : hold.startBeat), hold.endBeat, endRatio);
+			final capMs = FlxMath.lerp(clip ? mods.conductor.songPosition : (note.holdMiss ? note.holdMissTime : hold.startMs), hold.endMs, endRatio);
 			final capYOffset = FlxMath.lerp(startYOffset, endYOffset, endRatio);
 
 			final capClip = -Math.min(0, bodyDist);
@@ -642,7 +643,7 @@ final class NoteRenderer extends flixel.FlxBasic
 		while (i >= 0)
 		{
 			final note = ng.__loopSprite = ng.members[i--];
-			if (!note?.exists || note.held && !note.holdMiss)
+			if (!note?.exists || note.held && !note.holdMiss && note.strumTime <= mods.conductor.songPosition)
 				continue;
 			// update mod positions (or not)
 			if (mods.active)

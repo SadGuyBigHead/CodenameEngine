@@ -177,10 +177,11 @@ class StrumLine extends FlxTypedGroup<Strum>
 	**/
 	public var strumScale:Float = 1;
 
-	public function new(characters:Array<Character>, startingPos:FlxPoint, strumScale:Float, cpu:Bool = false, opponentSide:Bool = true, ?controls:Controls,
+	public function new(data:ChartStrumLine, characters:Array<Character>, startingPos:FlxPoint, strumScale:Float, cpu:Bool = false, opponentSide:Bool = true, ?controls:Controls,
 			?vocalPrefix:String = "")
 	{
 		super();
+		this.data = data;
 		this.characters = characters;
 		this.startingPos = startingPos;
 		this.strumScale = strumScale;
@@ -188,7 +189,7 @@ class StrumLine extends FlxTypedGroup<Strum>
 		this.opponentSide = opponentSide;
 		this.controls = controls;
 		this.notes = new NoteGroup();
-		this.holdCovers = new HoldCoverGroup();
+		this.holdCovers = new HoldCoverGroup(this);
 
 		var v = (PlayState.instance != null) ? Paths.voices(PlayState.SONG.meta.name, PlayState.difficulty, vocalPrefix) : null;
 		if (v != null && vocalPrefix != "")
@@ -368,6 +369,7 @@ class StrumLine extends FlxTypedGroup<Strum>
 			__heldLife[strumID] = note.holdLife = 0.0;
 			note.holdMiss = true;
 			note.holdMissTime = __heldTime[strumID] + lifeWindow;
+			note.holdMissBeatTime = Conductor.instance.getTimeInBeats(note.holdMissTime);
 			final event = PlayState.instance.sustainMiss(this, note);
 			if (event.cancelled)
 				return false;
@@ -466,6 +468,7 @@ class StrumLine extends FlxTypedGroup<Strum>
 		if (cpu || PlayState.instance.skipping)
 		{
 			updateHeldNotes();
+			holdCovers.updateCovers(__updateNote_songPos);
 			return;
 		}
 
@@ -552,6 +555,8 @@ class StrumLine extends FlxTypedGroup<Strum>
 
 		for (i => s in members)
 			s.updatePlayerInput(__pressed[i] || __heldActive[i], __justPressed[i], __justReleased[i] && !__heldActive[i]);
+
+		holdCovers.updateCovers(__updateNote_songPos);
 
 		if (PlayState.instance != null) PlayState.instance.gameAndCharsEvent("onPostInputUpdate", event);
 	}
