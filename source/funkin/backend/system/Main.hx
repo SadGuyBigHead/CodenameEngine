@@ -1,5 +1,6 @@
 package funkin.backend.system;
 
+import dave.subtitles.SubtitleManager;
 import flixel.addons.transition.FlxTransitionSprite.GraphicTransTileDiamond;
 import flixel.addons.transition.FlxTransitionableState;
 import flixel.addons.transition.TransitionData;
@@ -55,6 +56,7 @@ class Main extends Sprite
 	#if !mobile
 	public static var framerateSprite:Framerate;
 	#end
+	public static var subtitles:SubtitleManager;
 
 	var gameWidth:Int = 1280; // Width of the game in pixels (might be less / more in actual pixels).
 	var gameHeight:Int = 720; // Height of the game in pixels (might be less / more in actual pixels).
@@ -103,6 +105,9 @@ class Main extends Sprite
 		FakeCallCamera.instance = new FakeCallCamera();
 
 		addChild(game = new FunkinGame(gameWidth, gameHeight, MainState, Options.framerate, Options.framerate, skipSplash, startFullscreen));
+
+		subtitles = new SubtitleManager();
+		addChild(subtitles);
 
 		#if (!mobile && !web)
 		addChild(framerateSprite = new Framerate());

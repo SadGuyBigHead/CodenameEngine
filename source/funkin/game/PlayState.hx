@@ -1146,23 +1146,29 @@ class PlayState extends MusicBeatState
 			FlxG.camera.focusOn(camFollow.getPosition(FlxPoint.weak()));
 		}
 
-		for (event in SONG.events) {
-			if (event.name == "Character Change") {
+		for (event in SONG.events)
+		{
+			if (event.name == "Character Change")
+			{
 				final char = event.params[2];
 
-				if (Flags.CHARACTER_CHANGE_FULL_CACHE && event.params[3]) {
-					if (!characterChangePool.exists(char)) {
+				if (Flags.CHARACTER_CHANGE_FULL_CACHE && event.params[3])
+				{
+					if (!characterChangePool.exists(char))
+					{
 						characterChangePool.set(char, []);
 					}
 					if ((strumLines.members[event.params[0]].characters[event.params[1]].curCharacter != event.params[2])
-						&& (characterChangePool.get(char).length < 1)) {
+						&& (characterChangePool.get(char).length < 1))
+					{
 						var charObj = new Character(0, 0, char, strumLines.members[0].data.type == 1);
 						charObj.kill();
 						characterChangePool.get(char).push(charObj);
 					}
 				}
 
-				if (!event.params[3] || Character.cachedFrames.exists(char)) continue;
+				if (!event.params[3] || Character.cachedFrames.exists(char))
+					continue;
 
 				Character.cacheCharacter(char);
 			}
@@ -1577,6 +1583,8 @@ class PlayState extends MusicBeatState
 
 		scripts = FlxDestroyUtil.destroy(scripts);
 
+		Main.subtitles.clear();
+
 		super.destroy();
 
 		if (Flags.CHANGE_WINDOW_TITLE_PLAYSTATE)
@@ -1663,6 +1671,8 @@ class PlayState extends MusicBeatState
 
 		FlxG.sound.defaultMusicGroup.add(vocals);
 		vocals.persist = false;
+
+		loadSubtitles();
 
 		generatedMusic = true;
 	}
@@ -2010,6 +2020,8 @@ class PlayState extends MusicBeatState
 		}
 		else if (FlxG.sound.music != null)
 		{
+			Main.subtitles.update(Math.floor(Conductor.instance.songPosition));
+
 			checkDesyncVocals();
 		}
 
@@ -2153,8 +2165,10 @@ class PlayState extends MusicBeatState
 			pos = FlxPoint.get();
 		var amount:Int = 0;
 		final cpos = FlxPoint.get();
-		for(c in chars) {
-			if (c == null || (ignoreInvisible && (c.alpha <= 0 || !c.visible || !c.exists)) || (ignoreInactive && !c.active)) continue;
+		for (c in chars)
+		{
+			if (c == null || (ignoreInvisible && (c.alpha <= 0 || !c.visible || !c.exists)) || (ignoreInactive && !c.active))
+				continue;
 			c.__getCameraPositionInto(cpos);
 			pos.x += cpos.x;
 			pos.y += cpos.y;
@@ -2346,56 +2360,70 @@ class PlayState extends MusicBeatState
 					camera.flash(event.params[1], (Conductor.instance.stepCrochet / 1000) * event.params[2], null, true);
 			case "BPM Change": // automatically handled by conductor
 			case "Character Change":
-				if (strumLines.members[event.params[0]].characters[event.params[1]].curCharacter != event.params[2]) {
+				if (strumLines.members[event.params[0]].characters[event.params[1]].curCharacter != event.params[2])
+				{
 					final __cacheData:Dynamic = characterChangePool.get(event.params[2]);
 					var __chosenChar:Character = null;
-					if (__cacheData != null) {
+					if (__cacheData != null)
+					{
 						var i:Int = 0;
-						while (i < __cacheData.length) {
+						while (i < __cacheData.length)
+						{
 							final c = __cacheData[i];
-							if ((c != null) && (!c.alive || !c.exists)) {
+							if ((c != null) && (!c.alive || !c.exists))
+							{
 								__chosenChar = c;
 								break;
-							} else i++;
+							}
+							else
+								i++;
 						}
 					}
 
 					var oldChar:Character = strumLines.members[event.params[0]].characters[event.params[1]];
 					var newChar:Character = __chosenChar ?? new Character(oldChar.x, oldChar.y, event.params[2], oldChar.isPlayer);
 					var stagePos = stage.getCharPos(newChar, !event.params[7] ? strumLines.members[event.params[0]].data.position : null, !event.params[7]);
-					if (__chosenChar != null) {
+					if (__chosenChar != null)
+					{
 						__chosenChar.revive();
-						if (stagePos != null) stagePos.revertCharacter(__chosenChar);
+						if (stagePos != null)
+							stagePos.revertCharacter(__chosenChar);
 					}
-					if (stagePos != null) stagePos.prepareCharacter(newChar, event.params[1]);
-					if(event.params[6]) newChar.shader = oldChar.shader;
+					if (stagePos != null)
+						stagePos.prepareCharacter(newChar, event.params[1]);
+					if (event.params[6])
+						newChar.shader = oldChar.shader;
 
-					if (Flags.CHARACTER_CHANGE_FULL_CACHE) {
+					if (Flags.CHARACTER_CHANGE_FULL_CACHE)
+					{
 						newChar.isPlayer = oldChar.isPlayer;
 						newChar.flipX = newChar.playerOffsets;
 						newChar.fixChar(newChar.__switchAnims, newChar.__autoInterval);
 						newChar.dance();
 
-						if (__cacheData != null) __cacheData.remove(__chosenChar);
+						if (__cacheData != null)
+							__cacheData.remove(__chosenChar);
 					}
 
 					newChar.x += event.params[4];
 					newChar.y += event.params[5];
 
 					// undo ordering/multi-adding by applyCharStuff
-					if (members.indexOf(newChar) != -1) remove(newChar);
+					if (members.indexOf(newChar) != -1)
+						remove(newChar);
 
 					insert(members.indexOf(oldChar), newChar);
 
 					// useful for scripts
-					var scriptEvent = gameAndCharsEvent("onCharacterChange", EventManager.get(CharacterChangeEvent).recycle(
-						oldChar, newChar, event, strumLines.members[event.params[0]]
-					));
+					var scriptEvent = gameAndCharsEvent("onCharacterChange",
+						EventManager.get(CharacterChangeEvent).recycle(oldChar, newChar, event, strumLines.members[event.params[0]]));
 
 					remove(oldChar);
-					if (Flags.CHARACTER_CHANGE_FULL_CACHE) {
+					if (Flags.CHARACTER_CHANGE_FULL_CACHE)
+					{
 						final char = oldChar.curCharacter;
-						if (!characterChangePool.exists(char)) {
+						if (!characterChangePool.exists(char))
+						{
 							characterChangePool.set(char, []);
 						}
 						characterChangePool.get(char).push(oldChar);
@@ -2404,15 +2432,20 @@ class PlayState extends MusicBeatState
 					strumLines.members[event.params[0]].characters[event.params[1]] = newChar;
 					newChar.scripts.event("onCharacterChange", scriptEvent);
 
-					//refresh icons
-					switch(event.params[0]){
+					// refresh icons
+					switch (event.params[0])
+					{
 						case 0:
 							iconP2.setIcon(dad.getIcon());
 						case 1:
 							iconP1.setIcon(bf.getIcon());
 					}
-					var leftColor:Int = dad != null && dad.iconColor != null && Options.colorHealthBar ? dad.iconColor : (opponentMode ? 0xFF66FF33 : 0xFFFF0000);
-					var rightColor:Int = boyfriend != null && boyfriend.iconColor != null && Options.colorHealthBar ? boyfriend.iconColor : (opponentMode ? 0xFFFF0000 : 0xFF66FF33); // switch the colors
+					var leftColor:Int = dad != null
+						&& dad.iconColor != null
+						&& Options.colorHealthBar ? dad.iconColor : (opponentMode ? 0xFF66FF33 : 0xFFFF0000);
+					var rightColor:Int = boyfriend != null
+						&& boyfriend.iconColor != null
+						&& Options.colorHealthBar ? boyfriend.iconColor : (opponentMode ? 0xFFFF0000 : 0xFF66FF33); // switch the colors
 					healthBar.createFilledBar(leftColor, rightColor);
 					healthBar.updateBar();
 				}
@@ -3304,6 +3337,11 @@ class PlayState extends MusicBeatState
 	// ==========================================
 	// DAVE STUFF VS DAVE VS DAVE AND BAMBI
 	// ==========================================
+	public function loadSubtitles():Void
+	{
+		Main.subtitles.load(Paths.getPath('songs/${curSong.toLowerCase()}/subtitles.srt', null));
+	}
+
 	static final COMBO_LIST = [1000, 500, 250, 100, 50, -1, -2];
 
 	function gfCombo(e:NoteHitEvent)
