@@ -1,6 +1,5 @@
 package funkin.backend.shaders;
 
-import haxe.Timer;
 import openfl.filters.BitmapFilter;
 import openfl.filters.BitmapFilterShader;
 import openfl.display.BitmapData;

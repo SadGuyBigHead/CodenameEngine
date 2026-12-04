@@ -16,9 +16,9 @@ class FuncEaseEvent extends TimelineEvent
 	public function new(beat:Float, length:Float, ease:EaseFunction, beginPercent:Float, endPercent:Float, func:Float->Void)
 	{
 		super(beat);
+
 		this.length = length;
 		this.beginPercent = beginPercent;
-
 		this.endPercent = endPercent;
 		this.func = func;
 		this.ease = ease;
@@ -32,7 +32,7 @@ class FuncEaseEvent extends TimelineEvent
 			func(FlxMath.lerp(beginPercent, endPercent, ease(t)));
 			return t >= 1;
 		}
-		
+
 		return false;
 	}
 }

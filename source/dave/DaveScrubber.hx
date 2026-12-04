@@ -114,17 +114,27 @@ class DaveScrubber extends MusicBeatSubstate
 		if (this.playing != playing)
 		{
 			if (playing)
+			{
 				inst.play(true, conductor.songPosition);
+			}
 			else
+			{
 				inst.pause();
+			}
+
 			for (channel in vocals)
 			{
 				if (playing)
+				{
 					channel.play(true, inst.time);
+				}
 				else
+				{
 					channel.pause();
+				}
 			}
 		}
+
 		return this.playing = playing;
 	}
 

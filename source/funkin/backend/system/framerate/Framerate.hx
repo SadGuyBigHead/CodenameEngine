@@ -1,15 +1,11 @@
 package funkin.backend.system.framerate;
 
 import flixel.FlxState;
-
 import funkin.backend.scripting.ModState;
 import funkin.backend.scripting.ModSubState;
-
 import openfl.display.Shape;
 import openfl.display.Sprite;
-
 import openfl.geom.Rectangle;
-
 import openfl.text.TextField;
 import openfl.text.TextFormat;
 
@@ -30,447 +26,449 @@ enum DebugType
 
 class Framerate extends Sprite
 {
-    public var lerpSpeed:Float = 0.5;
+	public var lerpSpeed:Float = 0.5;
 
-    public static var instance:Framerate;
-    public static var isLoaded:Bool = false;
+	public static var instance:Framerate;
+	public static var isLoaded:Bool = false;
 
-    public static var textFormat:TextFormat;
-    public static var smallTextFormat:TextFormat;
+	public static var textFormat:TextFormat;
+	public static var smallTextFormat:TextFormat;
 
-    public static var debugMode:DebugType = HIDDEN;
-    public static var showDebugInfo:Bool = false;
+	public static var debugMode:DebugType = HIDDEN;
+	public static var showDebugInfo:Bool = false;
 
-    public static var offset:FlxPoint = new FlxPoint();
+	public static var offset:FlxPoint = new FlxPoint();
 
-    public var counters:Sprite;
-    public var graphs:Sprite;
-    public var debugCounters:Sprite;
+	public var counters:Sprite;
+	public var graphs:Sprite;
+	public var debugCounters:Sprite;
 
-    public var boxOutline:Shape;
-    public var box:Shape;
+	public var boxOutline:Shape;
+	public var box:Shape;
 
-    public var debugBoxOutline:Shape;
-    public var debugBox:Shape;
-    public var debugSeparators:Shape;
+	public var debugBoxOutline:Shape;
+	public var debugBox:Shape;
+	public var debugSeparators:Shape;
 
-    public var fpsCounter:TextField;
-    public var memoryCounter:TextField;
+	public var fpsCounter:TextField;
+	public var memoryCounter:TextField;
 
-    public var debugTitles:Array<TextField> = [];
-    public var debugInfos:Array<TextField> = [];
+	public var debugTitles:Array<TextField> = [];
+	public var debugInfos:Array<TextField> = [];
 
-    public var fpsGraph:Shape;
-    public var memoryGraph:Shape;
-	
-    public var currentFPS:Int = 0;
+	public var fpsGraph:Shape;
+	public var memoryGraph:Shape;
 
-    public var memory:Float = 0;
-    public var memoryPeak:Float = 0;
+	public var currentFPS:Int = 0;
 
-    private var times:Array<Float> = [];
-    private var currentTime:Float = 0;
-    private var cacheCount:Int = 0;
+	public var memory:Float = 0;
+	public var memoryPeak:Float = 0;
 
-    private var fpsHistory:Array<Float> = [];
-    private var memoryHistory:Array<Float> = [];
-    private var updateTimer:Float = 100;
+	private var times:Array<Float> = [];
+	private var currentTime:Float = 0;
+	private var cacheCount:Int = 0;
 
-    private var fpsBounds:Rectangle = new Rectangle();
-    private var memoryBounds:Rectangle = new Rectangle();
+	private var fpsHistory:Array<Float> = [];
+	private var memoryHistory:Array<Float> = [];
+	private var updateTimer:Float = 100;
 
-    private var boxBounds:Rectangle = new Rectangle();
-    private var boxTarget:Rectangle = new Rectangle();
-    private var snapBox:Bool = true;
+	private var fpsBounds:Rectangle = new Rectangle();
+	private var memoryBounds:Rectangle = new Rectangle();
 
-    private var debugBoxBounds:Rectangle = new Rectangle();
-    private var debugBoxTarget:Rectangle = new Rectangle();
-    private var snapDebugBox:Bool = true;
+	private var boxBounds:Rectangle = new Rectangle();
+	private var boxTarget:Rectangle = new Rectangle();
+	private var snapBox:Bool = true;
 
-    public function new()
-    {
-        super();
+	private var debugBoxBounds:Rectangle = new Rectangle();
+	private var debugBoxTarget:Rectangle = new Rectangle();
+	private var snapDebugBox:Bool = true;
 
-        if (instance != null)
-            return;
+	public function new()
+	{
+		super();
 
-        instance = this;
-        isLoaded = true;
+		if (instance != null)
+			return;
 
-        debugCounters = new Sprite();
-        debugCounters.alpha = 0;
-        addChild(debugCounters);
+		instance = this;
+		isLoaded = true;
 
-        counters = new Sprite();
-        counters.alpha = 0;
-        addChild(counters);
+		debugCounters = new Sprite();
+		debugCounters.alpha = 0;
+		addChild(debugCounters);
 
-        debugBoxOutline = createBox(debugCounters);
-        debugBox = createBox(debugCounters);
+		counters = new Sprite();
+		counters.alpha = 0;
+		addChild(counters);
 
-        debugSeparators = new Shape();
-        debugCounters.addChild(debugSeparators);
+		debugBoxOutline = createBox(debugCounters);
+		debugBox = createBox(debugCounters);
 
-        for (title in ["State", "Conductor", "Flixel"])
-        {
-            var titleText:TextField = createText(debugCounters, 0.9);
+		debugSeparators = new Shape();
+		debugCounters.addChild(debugSeparators);
 
-            titleText.text = title;
+		for (title in ["State", "Conductor", "Flixel"])
+		{
+			var titleText:TextField = createText(debugCounters, 0.9);
 
-            debugTitles.push(titleText);
-            debugInfos.push(createText(debugCounters, 0.7));
-        }
+			titleText.text = title;
 
-        boxOutline = createBox(counters);
-        box = createBox(counters);
+			debugTitles.push(titleText);
+			debugInfos.push(createText(debugCounters, 0.7));
+		}
 
-        fpsCounter = createText(counters, 0.9);
-        memoryCounter = createText(counters, 0);
+		boxOutline = createBox(counters);
+		box = createBox(counters);
 
-        fpsCounter.y = 17;
+		fpsCounter = createText(counters, 0.9);
+		memoryCounter = createText(counters, 0);
 
-        graphs = new Sprite();
-        graphs.alpha = 0;
-        counters.addChild(graphs);
+		fpsCounter.y = 17;
 
-        fpsGraph = new Shape();
-        graphs.addChild(fpsGraph);
+		graphs = new Sprite();
+		graphs.alpha = 0;
+		counters.addChild(graphs);
 
-        memoryGraph = new Shape();
-        graphs.addChild(memoryGraph);
+		fpsGraph = new Shape();
+		graphs.addChild(fpsGraph);
 
-        boxBounds.setTo(fpsCounter.x + 3, fpsCounter.y + 2, 0, 0);
-        positionBoxes(boxOutline, box, boxBounds);
+		memoryGraph = new Shape();
+		graphs.addChild(memoryGraph);
 
-        reload();
-    }
+		boxBounds.setTo(fpsCounter.x + 3, fpsCounter.y + 2, 0, 0);
+		positionBoxes(boxOutline, box, boxBounds);
 
-    public function reload():Void
-    {
-        textFormat = new TextFormat(Paths.getFontName(Paths.font("perep.ttf")), 15, -1);
-        smallTextFormat = new TextFormat(Paths.getFontName(Paths.font("perep.ttf")), 12, -1);
+		reload();
+	}
 
-        fpsCounter.defaultTextFormat = textFormat;
-        memoryCounter.defaultTextFormat = smallTextFormat;
+	public function reload():Void
+	{
+		textFormat = new TextFormat(Paths.getFontName(Paths.font("perep.ttf")), 15, -1);
+		smallTextFormat = new TextFormat(Paths.getFontName(Paths.font("perep.ttf")), 12, -1);
 
-        for (title in debugTitles)
-            title.defaultTextFormat = textFormat;
+		fpsCounter.defaultTextFormat = textFormat;
+		memoryCounter.defaultTextFormat = smallTextFormat;
 
-        for (info in debugInfos)
-            info.defaultTextFormat = smallTextFormat;
+		for (title in debugTitles)
+			title.defaultTextFormat = textFormat;
 
-        updateTimer = 100;
-        snapDebugBox = true;
-    }
+		for (info in debugInfos)
+			info.defaultTextFormat = smallTextFormat;
 
-    private function createBox(parent:Sprite):Shape
-    {
-        var shape:Shape = new Shape();
+		updateTimer = 100;
+		snapDebugBox = true;
+	}
 
-        shape.graphics.beginFill(0x000000);
-        shape.graphics.drawRect(0, 0, 1, 1);
-        shape.graphics.endFill();
+	private function createBox(parent:Sprite):Shape
+	{
+		var shape:Shape = new Shape();
 
-        shape.alpha = 0.3;
+		shape.graphics.beginFill(0x000000);
+		shape.graphics.drawRect(0, 0, 1, 1);
+		shape.graphics.endFill();
 
-        parent.addChild(shape);
+		shape.alpha = 0.3;
 
-        return shape;
-    }
+		parent.addChild(shape);
 
-    private function createText(parent:Sprite, alpha:Float):TextField
-    {
-        var text:TextField = new TextField();
+		return shape;
+	}
 
-        text.autoSize = LEFT;
+	private function createText(parent:Sprite, alpha:Float):TextField
+	{
+		var text:TextField = new TextField();
 
-        text.x = 16;
+		text.autoSize = LEFT;
 
-        text.alpha = alpha;
+		text.x = 16;
 
-        text.selectable = false;
-        text.mouseEnabled = false;
+		text.alpha = alpha;
 
-        parent.addChild(text);
+		text.selectable = false;
+		text.mouseEnabled = false;
 
-        return text;
-    }
+		parent.addChild(text);
 
-    private function positionBoxes(outline:Shape, inner:Shape, bounds:Rectangle):Void
-    {
-        outline.x = bounds.x - 10;
-        outline.y = bounds.y - 10;
+		return text;
+	}
 
-        outline.width = bounds.width + 20;
-        outline.height = bounds.height + 20;
+	private function positionBoxes(outline:Shape, inner:Shape, bounds:Rectangle):Void
+	{
+		outline.x = bounds.x - 10;
+		outline.y = bounds.y - 10;
 
-        inner.x = bounds.x - 5;
-        inner.y = bounds.y - 5;
+		outline.width = bounds.width + 20;
+		outline.height = bounds.height + 20;
 
-        inner.width = bounds.width + 10;
-        inner.height = bounds.height + 10;
-    }
+		inner.x = bounds.x - 5;
+		inner.y = bounds.y - 5;
 
-    private function lerpBounds(bounds:Rectangle, target:Rectangle):Void
-    {
-        bounds.x = CoolUtil.fpsLerp(bounds.x, target.x, lerpSpeed);
-        bounds.y = CoolUtil.fpsLerp(bounds.y, target.y, lerpSpeed);
+		inner.width = bounds.width + 10;
+		inner.height = bounds.height + 10;
+	}
 
-        bounds.width = CoolUtil.fpsLerp(bounds.width, target.width, lerpSpeed);
-        bounds.height = CoolUtil.fpsLerp(bounds.height, target.height, lerpSpeed);
-    }
+	private function lerpBounds(bounds:Rectangle, target:Rectangle):Void
+	{
+		bounds.x = CoolUtil.fpsLerp(bounds.x, target.x, lerpSpeed);
+		bounds.y = CoolUtil.fpsLerp(bounds.y, target.y, lerpSpeed);
 
-    private function getTextBounds(text:TextField):Rectangle
-    {
-        var size:Float = text.defaultTextFormat.size;
-        var side:Float = size * 0.05;
+		bounds.width = CoolUtil.fpsLerp(bounds.width, target.width, lerpSpeed);
+		bounds.height = CoolUtil.fpsLerp(bounds.height, target.height, lerpSpeed);
+	}
 
-        return new Rectangle(text.x + 3 + side, text.y + 2, text.textWidth - side * 2, text.textHeight - size * 0.18);
-    }
+	private function getTextBounds(text:TextField):Rectangle
+	{
+		var size:Float = text.defaultTextFormat.size;
+		var side:Float = size * 0.05;
 
-    private function placeText(text:TextField, y:Float):Rectangle
-    {
-        var bounds:Rectangle = getTextBounds(text);
+		return new Rectangle(text.x + 3 + side, text.y + 2, text.textWidth - side * 2, text.textHeight - size * 0.18);
+	}
 
-        text.y += y - bounds.y;
-        bounds.y = y;
+	private function placeText(text:TextField, y:Float):Rectangle
+	{
+		var bounds:Rectangle = getTextBounds(text);
 
-        return bounds;
-    }
+		text.y += y - bounds.y;
+		bounds.y = y;
 
-    public override function __enterFrame(t:Float):Void
-    {
-        super.__enterFrame(t);
+		return bounds;
+	}
 
-        currentTime += t;
-        times.push(currentTime);
+	public override function __enterFrame(t:Float):Void
+	{
+		super.__enterFrame(t);
 
-        while (times[0] < currentTime - 1000)
-            times.shift();
+		currentTime += t;
+		times.push(currentTime);
 
-        var currentCount:Int = times.length;
+		while (times[0] < currentTime - 1000)
+			times.shift();
 
-        currentFPS = Math.round((currentCount + cacheCount) / 2);
-        cacheCount = currentCount;
+		var currentCount:Int = times.length;
 
-        memory = MemoryUtil.currentMemUsage();
+		currentFPS = Math.round((currentCount + cacheCount) / 2);
+		cacheCount = currentCount;
 
-        if (memoryPeak < memory)
-            memoryPeak = memory;
+		memory = MemoryUtil.currentMemUsage();
 
-        updateTimer += t;
+		if (memoryPeak < memory)
+			memoryPeak = memory;
 
-        if (updateTimer >= 100)
-        {
-            updateTimer = 0;
+		updateTimer += t;
 
-            updateStats();
+		if (updateTimer >= 100)
+		{
+			updateTimer = 0;
 
-            if (debugCounters.visible)
-                updateDebugInfo();
-        }
+			updateStats();
 
-        if (debugMode == HIDDEN)
-            snapBox = true;
+			if (debugCounters.visible)
+				updateDebugInfo();
+		}
 
-        if (!showDebugInfo)
-            snapDebugBox = true;
+		if (debugMode == HIDDEN)
+			snapBox = true;
 
-        x = offset.x * FlxG.scaleMode.scale.x;
-        y = offset.y * FlxG.scaleMode.scale.y;
+		if (!showDebugInfo)
+			snapDebugBox = true;
 
-        counters.alpha = CoolUtil.fpsLerp(counters.alpha, debugMode != HIDDEN ? 1 : 0, lerpSpeed);
-        memoryCounter.alpha = CoolUtil.fpsLerp(memoryCounter.alpha, debugMode == NORMAL || debugMode == ADVANCED ? 0.7 : 0, lerpSpeed);
-        graphs.alpha = CoolUtil.fpsLerp(graphs.alpha, debugMode == ADVANCED ? 1 : 0, lerpSpeed);
-        debugCounters.alpha = CoolUtil.fpsLerp(debugCounters.alpha, showDebugInfo ? 1 : 0, lerpSpeed);
+		x = offset.x * FlxG.scaleMode.scale.x;
+		y = offset.y * FlxG.scaleMode.scale.y;
 
-        counters.visible = counters.alpha > 0.01;
-        memoryCounter.visible = memoryCounter.alpha > 0.01;
-        graphs.visible = graphs.alpha > 0.01;
-        debugCounters.visible = debugCounters.alpha > 0.01;
+		counters.alpha = CoolUtil.fpsLerp(counters.alpha, debugMode != HIDDEN ? 1 : 0, lerpSpeed);
+		memoryCounter.alpha = CoolUtil.fpsLerp(memoryCounter.alpha, debugMode == NORMAL || debugMode == ADVANCED ? 0.7 : 0, lerpSpeed);
+		graphs.alpha = CoolUtil.fpsLerp(graphs.alpha, debugMode == ADVANCED ? 1 : 0, lerpSpeed);
+		debugCounters.alpha = CoolUtil.fpsLerp(debugCounters.alpha, showDebugInfo ? 1 : 0, lerpSpeed);
 
-        if (counters.visible)
-            updateCounters();
+		counters.visible = counters.alpha > 0.01;
+		memoryCounter.visible = memoryCounter.alpha > 0.01;
+		graphs.visible = graphs.alpha > 0.01;
+		debugCounters.visible = debugCounters.alpha > 0.01;
 
-        if (debugCounters.visible)
-            updateDebugBox();
-    }
+		if (counters.visible)
+			updateCounters();
 
-    private function updateStats():Void
-    {
-        fpsCounter.text = Std.string(currentFPS);
-        memoryCounter.text = '${CoolUtil.getSizeString(memory)} - ${CoolUtil.getSizeString(memoryPeak)}';
-        memoryCounter.y = fpsCounter.y + fpsCounter.textHeight;
+		if (debugCounters.visible)
+			updateDebugBox();
+	}
 
-        fpsBounds = getTextBounds(fpsCounter);
-        memoryBounds = getTextBounds(memoryCounter);
+	private function updateStats():Void
+	{
+		fpsCounter.text = Std.string(currentFPS);
+		memoryCounter.text = '${CoolUtil.getSizeString(memory)} - ${CoolUtil.getSizeString(memoryPeak)}';
+		memoryCounter.y = fpsCounter.y + fpsCounter.textHeight;
 
-        record(fpsHistory, currentFPS);
-        record(memoryHistory, memory);
+		fpsBounds = getTextBounds(fpsCounter);
+		memoryBounds = getTextBounds(memoryCounter);
 
-        if (debugMode == ADVANCED)
-            drawGraphs();
-    }
+		record(fpsHistory, currentFPS);
+		record(memoryHistory, memory);
 
-    private function updateCounters():Void
-    {
-        if (debugMode != HIDDEN)
-        {
-            boxTarget = fpsBounds;
+		if (debugMode == ADVANCED)
+			drawGraphs();
+	}
 
-            if (debugMode == NORMAL || debugMode == ADVANCED)
-                boxTarget = boxTarget.union(memoryBounds);
+	private function updateCounters():Void
+	{
+		if (debugMode != HIDDEN)
+		{
+			boxTarget = fpsBounds;
 
-            if (debugMode == ADVANCED)
-                boxTarget = boxTarget.union(new Rectangle(memoryBounds.x, memoryBounds.bottom + 4, memoryBounds.width, 24));
-        }
+			if (debugMode == NORMAL || debugMode == ADVANCED)
+				boxTarget = boxTarget.union(memoryBounds);
 
-        if (debugMode != HIDDEN && snapBox)
-        {
-            boxBounds.copyFrom(boxTarget);
-            snapBox = false;
-        }
-        else
-            lerpBounds(boxBounds, boxTarget);
+			if (debugMode == ADVANCED)
+				boxTarget = boxTarget.union(new Rectangle(memoryBounds.x, memoryBounds.bottom + 4, memoryBounds.width, 24));
+		}
 
-        positionBoxes(boxOutline, box, boxBounds);
-    }
+		if (debugMode != HIDDEN && snapBox)
+		{
+			boxBounds.copyFrom(boxTarget);
+			snapBox = false;
+		}
+		else
+			lerpBounds(boxBounds, boxTarget);
 
-    private function updateDebugBox():Void
-    {
-        var targetY:Float = debugMode != HIDDEN ? boxOutline.y + boxOutline.height + 6 : boxOutline.y;
+		positionBoxes(boxOutline, box, boxBounds);
+	}
 
-        if (showDebugInfo && snapDebugBox)
-        {
-            updateDebugInfo();
+	private function updateDebugBox():Void
+	{
+		var targetY:Float = debugMode != HIDDEN ? boxOutline.y + boxOutline.height + 6 : boxOutline.y;
 
-            debugBoxBounds.copyFrom(debugBoxTarget);
-            debugCounters.y = targetY;
-			
-            snapDebugBox = false;
-        }
-        else
-        {
-            lerpBounds(debugBoxBounds, debugBoxTarget);
-            debugCounters.y = CoolUtil.fpsLerp(debugCounters.y, targetY, lerpSpeed);
-        }
+		if (showDebugInfo && snapDebugBox)
+		{
+			updateDebugInfo();
 
-        positionBoxes(debugBoxOutline, debugBox, debugBoxBounds);
-    }
+			debugBoxBounds.copyFrom(debugBoxTarget);
+			debugCounters.y = targetY;
 
-    private function updateDebugInfo():Void
-    {
-        var info:Array<String> = [getStateInfo(), getConductorInfo(), getFlixelInfo()];
-        var separators:Array<Float> = [];
-        var bounds:Rectangle = new Rectangle();
-		
-        var y:Float = 10;
-        for (i in 0...debugTitles.length)
-        {
-            if (i > 0)
-            {
-                separators.push(y + 6);
-                y += 6 * 2 + 1;
-            }
+			snapDebugBox = false;
+		}
+		else
+		{
+			lerpBounds(debugBoxBounds, debugBoxTarget);
+			debugCounters.y = CoolUtil.fpsLerp(debugCounters.y, targetY, lerpSpeed);
+		}
 
-            debugInfos[i].text = info[i];
+		positionBoxes(debugBoxOutline, debugBox, debugBoxBounds);
+	}
 
-            var title:Rectangle = placeText(debugTitles[i], y);
-            var content:Rectangle = placeText(debugInfos[i], title.bottom + 4);
+	private function updateDebugInfo():Void
+	{
+		var info:Array<String> = [getStateInfo(), getConductorInfo(), getFlixelInfo()];
+		var separators:Array<Float> = [];
+		var bounds:Rectangle = new Rectangle();
 
-            bounds = bounds.union(title).union(content);
-            y = content.bottom;
-        }
+		var y:Float = 10;
+		for (i in 0...debugTitles.length)
+		{
+			if (i > 0)
+			{
+				separators.push(y + 6);
+				y += 6 * 2 + 1;
+			}
 
-        debugSeparators.graphics.clear();
-        debugSeparators.graphics.beginFill(0xFFFFFF, 0.3);
+			debugInfos[i].text = info[i];
 
-        for (separator in separators)
-            debugSeparators.graphics.drawRect(bounds.x, separator, bounds.width, 1);
+			var title:Rectangle = placeText(debugTitles[i], y);
+			var content:Rectangle = placeText(debugInfos[i], title.bottom + 4);
 
-        debugSeparators.graphics.endFill();
+			bounds = bounds.union(title).union(content);
+			y = content.bottom;
+		}
 
-        debugBoxTarget = bounds;
-    }
+		debugSeparators.graphics.clear();
+		debugSeparators.graphics.beginFill(0xFFFFFF, 0.3);
 
-    private function getStateInfo():String
-    {
-        var subState:String = FlxG.state.subState != null ? getStateName(FlxG.state.subState) : "None";
-        return 'Current: ${getStateName(FlxG.state)}\nSubstate: ${subState}';
-    }
+		for (separator in separators)
+			debugSeparators.graphics.drawRect(bounds.x, separator, bounds.width, 1);
 
-    private function getStateName(state:FlxState):String
-    {
-        if (state is ModState)
-            return cast (state, ModState).scriptName;
+		debugSeparators.graphics.endFill();
 
-        if (state is ModSubState)
-            return cast (state, ModSubState).scriptName;
+		debugBoxTarget = bounds;
+	}
 
-        return Type.getClassName(Type.getClass(state));
-    }
+	private function getStateInfo():String
+	{
+		var subState:String = FlxG.state.subState != null ? getStateName(FlxG.state.subState) : "None";
+		return 'Current: ${getStateName(FlxG.state)}\nSubstate: ${subState}';
+	}
 
-    private function getConductorInfo():String
-    {
-        var conductor:Conductor = Conductor.instance;
-        return 'Position: ${Math.floor(conductor.songPosition)}ms\nBPM: ${conductor.bpm} (${conductor.beatsPerMeasure}/${conductor.stepsPerBeat})\nStep: ${conductor.curStep}\nBeat: ${conductor.curBeat}\nMeasure: ${conductor.curMeasure}';
-    }
+	private function getStateName(state:FlxState):String
+	{
+		if (state is ModState)
+			return cast(state, ModState).scriptName;
 
-    private function getFlixelInfo():String
-    {
-        var bitmaps:Int = @:privateAccess Lambda.count(FlxG.bitmap._cache);
-        return 'Total Objects: ${FlxG.state.members.length}\nCamera Count: ${FlxG.cameras.list.length}\nCached Bitmaps: ${bitmaps}\nCached Sounds: ${FlxG.sound.list.length}\nFlxGame Child Count: ${FlxG.game.numChildren}';
-    }
+		if (state is ModSubState)
+			return cast(state, ModSubState).scriptName;
 
-    private function record(history:Array<Float>, value:Float):Void
-    {
-        history.push(value);
+		return Type.getClassName(Type.getClass(state));
+	}
 
-        if (history.length > 40)
-            history.shift();
-    }
+	private function getConductorInfo():String
+	{
+		var conductor:Conductor = Conductor.instance;
+		return
+			'Position: ${Math.floor(conductor.songPosition)}ms\nBPM: ${conductor.bpm} (${conductor.beatsPerMeasure}/${conductor.stepsPerBeat})\nStep: ${conductor.curStep}\nBeat: ${conductor.curBeat}\nMeasure: ${conductor.curMeasure}';
+	}
 
-    private function drawGraphs():Void
-    {
-        var graphWidth:Float = Math.floor((memoryBounds.width - 4) / 2);
+	private function getFlixelInfo():String
+	{
+		var bitmaps:Int = @:privateAccess Lambda.count(FlxG.bitmap._cache);
+		return
+			'Total Objects: ${FlxG.state.members.length}\nCamera Count: ${FlxG.cameras.list.length}\nCached Bitmaps: ${bitmaps}\nCached Sounds: ${FlxG.sound.list.length}\nFlxGame Child Count: ${FlxG.game.numChildren}';
+	}
 
-        graphs.x = memoryBounds.x;
-        graphs.y = memoryBounds.bottom + 4;
-        memoryGraph.x = memoryBounds.width - graphWidth;
+	private function record(history:Array<Float>, value:Float):Void
+	{
+		history.push(value);
 
-        drawGraph(fpsGraph, fpsHistory, graphWidth);
-        drawGraph(memoryGraph, memoryHistory, graphWidth);
-    }
+		if (history.length > 40)
+			history.shift();
+	}
 
-    private function drawGraph(graph:Shape, history:Array<Float>, width:Float):Void
-    {
-        var peak:Float = 1;
+	private function drawGraphs():Void
+	{
+		var graphWidth:Float = Math.floor((memoryBounds.width - 4) / 2);
 
-        for (value in history)
-            peak = Math.max(peak, value);
+		graphs.x = memoryBounds.x;
+		graphs.y = memoryBounds.bottom + 4;
+		memoryGraph.x = memoryBounds.width - graphWidth;
 
-        graph.graphics.clear();
+		drawGraph(fpsGraph, fpsHistory, graphWidth);
+		drawGraph(memoryGraph, memoryHistory, graphWidth);
+	}
 
-        graph.graphics.beginFill(0x000000, 0.3);
-        graph.graphics.drawRect(0, 0, width, 24);
-        graph.graphics.endFill();
+	private function drawGraph(graph:Shape, history:Array<Float>, width:Float):Void
+	{
+		var peak:Float = 1;
 
-        graph.graphics.lineStyle(1, 0xFFFFFF, 0.5);
-        graph.graphics.moveTo(0, 0);
-        graph.graphics.lineTo(0, 24);
-        graph.graphics.lineTo(width, 24);
+		for (value in history)
+			peak = Math.max(peak, value);
 
-        graph.graphics.lineStyle(1, 0xFFFFFF, 0.8);
+		graph.graphics.clear();
 
-        for (i in 0...history.length)
-        {
-            var x:Float = 1 + i * ((width - 2) / (39));
-            var y:Float = 24 - 1 - history[i] / peak * (24 - 2);
+		graph.graphics.beginFill(0x000000, 0.3);
+		graph.graphics.drawRect(0, 0, width, 24);
+		graph.graphics.endFill();
 
-            if (i == 0)
-                graph.graphics.moveTo(x, y);
-            else
-                graph.graphics.lineTo(x, y);
-        }
-    }
+		graph.graphics.lineStyle(1, 0xFFFFFF, 0.5);
+		graph.graphics.moveTo(0, 0);
+		graph.graphics.lineTo(0, 24);
+		graph.graphics.lineTo(width, 24);
+
+		graph.graphics.lineStyle(1, 0xFFFFFF, 0.8);
+
+		for (i in 0...history.length)
+		{
+			var x:Float = 1 + i * ((width - 2) / (39));
+			var y:Float = 24 - 1 - history[i] / peak * (24 - 2);
+
+			if (i == 0)
+				graph.graphics.moveTo(x, y);
+			else
+				graph.graphics.lineTo(x, y);
+		}
+	}
 }

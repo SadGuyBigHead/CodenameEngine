@@ -1,24 +1,15 @@
 package funkin.backend.shaders;
 
-import haxe.io.Path;
 import haxe.Exception;
 import hscript.IHScriptCustomBehaviour;
 import openfl.display.BitmapData;
 import openfl.display.Shader;
-import openfl.display.ShaderParameter;
 import openfl.display.ShaderParameterType;
 import openfl.display.ShaderPrecision;
-import openfl.display.ShaderInput;
-import openfl.display3D._internal.GLProgram;
-import openfl.display3D._internal.GLShader;
-import openfl.display3D.Program3D;
-import openfl.utils._internal.Log;
-import openfl.utils.GLSLSourceAssembler;
 import flixel.addons.display.FlxRuntimeShader;
 import flixel.graphics.tile.FlxGraphicsShader;
 import flixel.graphics.FlxGraphic;
 import flixel.util.FlxSignal.FlxTypedSignal;
-import flixel.util.FlxStringUtil;
 
 import funkin.backend.assets.AssetsLibraryList;
 import funkin.backend.assets.ModsFolderLibrary;

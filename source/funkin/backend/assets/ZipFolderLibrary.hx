@@ -9,7 +9,6 @@ import lime.utils.Bytes;
 import openfl.utils.AssetLibrary;
 import sys.io.File;
 #if MOD_SUPPORT
-import funkin.backend.utils.SysZip.SysZipEntry;
 import funkin.backend.utils.SysZip;
 
 class ZipFolderLibrary extends AssetLibrary implements IModsAssetLibrary

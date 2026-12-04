@@ -1,7 +1,5 @@
 package funkin.backend.shaders;
 
-import openfl.Assets;
-
 @:deprecated("Use funkin.backend.shaders.FunkinShader.fromFile instead.")
 class CustomShader extends FunkinShader
 {
