@@ -23,14 +23,7 @@ class FlxMacro
 			"r",
 			"g",
 			"b",
-			"localTransform0",
-			"localTransform1",
-			"localTransform2",
-			"localTransform3",
-			"playFieldTransform",
-			"playFieldPos",
 			"rgbMix",
-			"depthStuff",
 			"hue",
 		];
 		for (f in shaderParams)
@@ -44,23 +37,9 @@ class FlxMacro
 		}
 
 		fields.push({
-			name: "modsShader",
-			access: [haxe.macro.Expr.Access.APublic],
-			kind: FVar(macro :Null<modchart.NoteRenderer.ModsShader>),
-			pos: Context.currentPos()
-		});
-
-		fields.push({
 			name: "simpleShader",
 			access: [haxe.macro.Expr.Access.APublic],
-			kind: FVar(macro :Null<modchart.NoteRenderer.SimpleShader>),
-			pos: Context.currentPos()
-		});
-
-		fields.push({
-			name: "fov",
-			access: [haxe.macro.Expr.Access.APublic],
-			kind: FVar(macro :Float, macro 90.),
+			kind: FVar(macro :Null<modchart.NoteRenderer2D.SimpleShader>),
 			pos: Context.currentPos()
 		});
 
@@ -77,7 +56,6 @@ class FlxMacro
 							f.expr = macro
 								{
 									$expr;
-									modsShader = null;
 									simpleShader = null;
 									// looks confusing im just making "ArrayTools.clear(rgbR)", "ArrayTools.clear(rgbG)", etc..
 									$b{[for (i in shaderParams) macro util.ArrayTools.clear(this.$i)]}
@@ -121,26 +99,6 @@ class FlxMacro
 										simpleShader.b.value = b;
 										simpleShader.rgb_mix.value = rgbMix;
 										simpleShader.hue.value = hue;
-									}
-									else if (modsShader != null)
-									{
-										modsShader.r.value = r;
-										modsShader.g.value = g;
-										modsShader.b.value = b;
-										modsShader.rgb_mix.value = rgbMix;
-										modsShader.hue.value = hue;
-
-										modsShader.playFieldTransform.value = playFieldTransform;
-										modsShader.playFieldPos.value = playFieldPos;
-										modsShader.depthStuff.value = depthStuff;
-
-										modsShader.localTransform0.value = localTransform0;
-										modsShader.localTransform1.value = localTransform1;
-										modsShader.localTransform2.value = localTransform2;
-										modsShader.localTransform3.value = localTransform3;
-
-										modsShader.fov.value[0] = fov;
-										shader = modsShader;
 									}
 									#end
 									$expr;

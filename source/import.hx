@@ -33,6 +33,7 @@ import funkin.game.Note;
 using funkin.backend.utils.CoolUtil;
 using StringTools;
 using util.FloatTools;
+using util.IntTools;
 using util.ArrayTools;
 
 #if IMGUI_ENABLED

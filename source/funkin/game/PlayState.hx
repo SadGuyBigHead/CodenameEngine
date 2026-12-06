@@ -2,6 +2,8 @@ package funkin.game;
 
 import dave.timeline.Timeline;
 import modchart.NoteRenderer;
+import modchart.NoteRenderer2D;
+import modchart.NoteRenderer3D;
 import flixel.FlxState;
 import flixel.FlxSubState;
 import flixel.graphics.FlxGraphic;
@@ -1105,7 +1107,7 @@ class PlayState extends MusicBeatState
 		timeline = new Timeline();
 		add(timeline);
 
-		noteRenderer = new NoteRenderer(this, SONG.meta?.modchart?.playerMult ?? 1);
+		noteRenderer = new NoteRenderer2D(this, SONG.meta?.modchart?.playerMult ?? 1);
 		insert(0, noteRenderer);
 
 		scripts.set("SONG", SONG);

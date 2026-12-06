@@ -92,21 +92,22 @@ class JudgementDisplay extends FlxContainer
 			final lanes:Int = strumLine.data.keyCount ?? 4;
 			lane ??= (lanes * .5);
 
-			if (PlayState.instance?.noteRenderer.mods.active)
+			//if (PlayState.instance?.noteRenderer.mods.active)
+			if (false)
 			{
-				final renderer = PlayState.instance.noteRenderer;
-				final ofsY:Float = yOffset;
-				shader = renderer.judgementShaders[strumLine.ID];
-				x = .001 + size * (lane - (lanes * .5)); // i really gotta get rid of this weird ass shader stuff
-				y = -renderer.mods.position.reverseOffset * .5;
-				if ((PlayState.instance?.downscroll ?? Options.downscroll))
-				{
-					y -= ofsY;
-				}
-				else
-				{
-					y += ofsY;
-				}
+				//final renderer = PlayState.instance.noteRenderer;
+				//final ofsY:Float = yOffset;
+				//shader = renderer.judgementShaders[strumLine.ID];
+				//x = .001 + size * (lane - (lanes * .5)); // i really gotta get rid of this weird ass shader stuff
+				//y = -renderer.mods.position.reverseOffset * .5;
+				//if ((PlayState.instance?.downscroll ?? Options.downscroll))
+				//{
+				//	y -= ofsY;
+				//}
+				//else
+				//{
+				//	y += ofsY;
+				//}
 			}
 			else
 			{
