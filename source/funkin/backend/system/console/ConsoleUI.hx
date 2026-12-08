@@ -151,6 +151,7 @@ class ConsoleUI {
 	public function new() {
 		#if IMGUI_ENABLED
 		style = ImGui.getStyle();
+		style.fontScaleDpi = FlxG.stage.window.scale;
 		consoleInputTextCallback = new ImGuiInputTextCallback(onInputTextCallback);
 		#end
 	};
