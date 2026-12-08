@@ -236,10 +236,11 @@ final class NoteRenderer2D extends NoteRenderer
 	{
 		for (splash in splashes[pn])
 		{
+			if (!splash.visible)
+				continue;
 			splash.setPosition(splash.strum.x, splash.strum.y);
 
 			drawSprite(camera, pn, splash, null, splash.hue);
-			ct.copyTo(splash.colorTransform);
 		}
 	}
 
@@ -253,7 +254,6 @@ final class NoteRenderer2D extends NoteRenderer
 			cover.setPosition(strumLine.members[cover.ID].x, strumLine.members[cover.ID].y);
 
 			drawSprite(camera, pn, cover);
-			ct.copyTo(cover.colorTransform);
 		}
 	}
 
@@ -280,37 +280,21 @@ class SimpleShader extends FlxShader
 {
 	@:glVertexSource('
 		#pragma header
-	
-		attribute vec3 r;
-		attribute vec3 g;
-		attribute vec3 b;
-		attribute float rgb_mix;
+
 		attribute float hue;
-	
-		varying vec3 _r;
-		varying vec3 _g;
-		varying vec3 _b;
-		varying float _rgb_mix;
+
 		varying float _hue;
 
 		void main()
 		{
 			#pragma body
-			_r = r;
-			_g = g;
-			_b = b;
-			_rgb_mix = rgb_mix;
 			_hue = hue;
 			gl_Position = openfl_Matrix * openfl_Position;
 		}
 	')
 	@:glFragmentSource('
 		#pragma header
-	
-		varying vec3 _r;
-		varying vec3 _g;
-		varying vec3 _b;
-		varying float _rgb_mix;
+
 		varying float _hue;
 
 		vec3 hueShift(vec3 col, float hue) 
@@ -324,10 +308,7 @@ class SimpleShader extends FlxShader
 		{
 			vec4 color = flixel_texture2D(bitmap, openfl_TextureCoordv);
 
-			vec4 new_color = color;
-			//new_color.rgb = mix(color.rgb, min(color.r * _r + color.g * _g + color.b * _b, vec3(color.a)), _rgb_mix);
-			//new_color.a = color.a;
-			gl_FragColor = vec4(hueShift(new_color.rgb, _hue), new_color.a);
+			gl_FragColor = vec4(hueShift(color.rgb, _hue), color.a);
 		}')
 	public function new()
 	{

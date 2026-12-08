@@ -20,10 +20,6 @@ class FlxMacro
 		var fields:Array<haxe.macro.Expr.Field> = Context.getBuildFields();
 
 		final shaderParams:Array<String> = [
-			"r",
-			"g",
-			"b",
-			"rgbMix",
 			"hue",
 		];
 		for (f in shaderParams)
@@ -94,10 +90,6 @@ class FlxMacro
 									#if !flash
 									if (simpleShader != null)
 									{
-										simpleShader.r.value = r;
-										simpleShader.g.value = g;
-										simpleShader.b.value = b;
-										simpleShader.rgb_mix.value = rgbMix;
 										simpleShader.hue.value = hue;
 									}
 									#end
