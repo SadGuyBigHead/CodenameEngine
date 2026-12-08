@@ -7,7 +7,6 @@ import flixel.graphics.frames.FlxAtlasFrames;
 import flixel.graphics.frames.FlxFramesCollection;
 import flixel.util.typeLimit.OneOfTwo;
 import animate.FlxAnimateFrames;
-import animate.FlxAnimateFrames.FlxAnimateSpritemapCollection;
 import funkin.backend.assets.ModsFolder;
 import funkin.backend.scripting.Script;
 

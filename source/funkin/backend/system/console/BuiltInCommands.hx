@@ -1,4 +1,5 @@
 package funkin.backend.system.console;
+
 import funkin.backend.scripting.ModState;
 import funkin.menus.credits.CreditsMain;
 import funkin.editors.stage.StageEditor;
@@ -7,13 +8,11 @@ import funkin.game.Character;
 import funkin.editors.character.CharacterEditor;
 import funkin.options.OptionsMenu;
 import funkin.editors.charter.Charter;
-import funkin.backend.chart.Chart;
 import funkin.menus.TitleState;
 import funkin.menus.MainMenuState;
 import funkin.menus.FreeplayState;
 import funkin.menus.StoryMenuState;
 import funkin.backend.system.console.ConsoleCommand;
-
 
 class BuiltInCommands {
 	static var help = new FuncCommand("help", "[object]", "(Shows full list of commands or list of fields on an object or class)", function(args) {

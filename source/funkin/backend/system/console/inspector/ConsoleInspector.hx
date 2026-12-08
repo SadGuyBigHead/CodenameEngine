@@ -12,15 +12,13 @@ import funkin.game.Stage;
 #if IMGUI_ENABLED
 import lime.tools.imgui.ImGuiFlags;
 import lime.tools.imgui.ImGuiTypes;
-import lime.tools.imgui.ImGuiPtr;
 #end
+
 #if foxlite
 import foxlite.FoxScene;
 import foxlite.group.FoxTypedGroup;
 import foxlite.group.FoxObjectGroup;
-import foxlite.FoxBasic;
 import foxlite.FoxObject;
-import foxlite.FoxModel;
 #end
 
 using funkin.backend.utils.ImGuiUtil;

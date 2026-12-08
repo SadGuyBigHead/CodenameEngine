@@ -10,7 +10,7 @@ import flixel.text.FlxBitmapText;
  * This is actually the one from dde but just here
  * Note that setting the size is actually setting the scale too so like if you want to mess with that remember that one little fact
  */
-class DaveBitmapText extends FlxBitmapText /* implements IDaveBitmapText */
+class DaveBitmapText extends FlxBitmapText
 {
 	public static var fontCache = new BitmapFontCache();
 

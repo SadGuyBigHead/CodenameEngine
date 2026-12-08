@@ -17,7 +17,8 @@ import openfl.display3D.Context3DCompareMode;
 import openfl.filters.BitmapFilter;
 import openfl.filters.ShaderFilter;
 
-class FakeCamera extends FlxCamera {
+class FakeCamera extends FlxCamera
+{
 	public static var instance:FakeCamera;
 
 	public function new()
@@ -67,15 +68,15 @@ class FakeCamera extends FlxCamera {
 	{
 	}
 
-	// override function set_zoom(Zoom:Float):Float return zoom = (Zoom == 0) ? FlxCamera.defaultZoom : Zoom;
-
 	public override function setScale(X:Float, Y:Float):Void
 	{
 	}
 }
 
-class FakeCallCamera extends FakeCamera {
+class FakeCallCamera extends FakeCamera
+{
 	public static var instance:FakeCallCamera;
+
 	public var ignoreDraws:Bool = false;
 
 	public dynamic function onDraw(?frame:FlxFrame, ?pixels:BitmapData, matrix:FlxMatrix, ?transform:ColorTransform, ?blend:BlendMode,

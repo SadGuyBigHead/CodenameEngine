@@ -123,7 +123,12 @@ class FreeplayState extends MusicBeatState
 
 	override function create()
 	{
-		// CoolUtil.playMenuSong();
+		DiscordUtil.call("onMenuLoaded", ["Freeplay"]);
+
+		for (vinyl in Paths.getFolderContent("images/menus/vinyls", false, "BOTH", true))
+		{
+			graphicCache.cache(Paths.image("menus/vinyls/" + vinyl));
+		}
 
 		accstrhead = TU.translate("freeplay.acchead");
 		songList = FreeplaySonglist.get();
@@ -135,14 +140,9 @@ class FreeplayState extends MusicBeatState
 			{
 				curSelected = k;
 			}
-
-			// PRELOAD VINYL IMAGES
-			Paths.image("menus/vinyls/" + s.vinylId);
 		}
 
 		updateCurSong();
-
-		DiscordUtil.call("onMenuLoaded", ["Freeplay"]);
 
 		upTurboControl = new TurboControls([Control.UP]);
 		downTurboControl = new TurboControls([Control.DOWN]);

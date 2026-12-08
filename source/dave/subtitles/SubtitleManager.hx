@@ -1,7 +1,5 @@
 package dave.subtitles;
 
-import openfl.filters.DropShadowFilter;
-import openfl.filters.GlowFilter;
 import openfl.events.Event;
 import openfl.text.TextField;
 import openfl.display.Sprite;
