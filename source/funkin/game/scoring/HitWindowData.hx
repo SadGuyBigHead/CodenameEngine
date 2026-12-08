@@ -31,6 +31,7 @@ class HitWindowData
 			// volauem 2
 			case FNF_VSDAVE:
 				map.set("sick", 20.0);
+				map.set("great", 50.0);
 				map.set("good", 80.0);
 				map.set("bad", 120.0);
 				map.set("shit", 150.0);

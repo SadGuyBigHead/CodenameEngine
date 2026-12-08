@@ -66,9 +66,9 @@ class RatingManager
 	}
 
 	/**
-	 * Initializes the default rating data containing the four judgements.
+	 * Initializes the default rating data containing the five/four judgements.
 	 * 
-	 * "Sick", "Good", "Bad", "Shit"
+	 * "Sick", "Great" (if it exists), "Good", "Bad", "Shit"
 	 */
 	public function initDefaultData(windows:StringMap<Float>)
 	{
@@ -85,18 +85,28 @@ class RatingManager
 			splash: true,
 			health: 1.5 / 100 * 2,
 		});
+		if (windows.exists("great"))
+		{
+			addRating({
+				name: "great",
+				window: getWindow("great"),
+				accuracy: 0.8,
+				score: 200,
+				health: 0.8 / 100 * 2
+			});
+		}
 		addRating({
 			name: "good",
 			window: getWindow("good"),
-			accuracy: 0.75,
-			score: 200,
-			health: 0.75 / 100 * 2
+			accuracy: 0.6,
+			score: 100,
+			health: 0.6 / 100 * 2
 		});
 		addRating({
 			name: "bad",
 			window: getWindow("bad"),
 			accuracy: 0.45,
-			score: 100,
+			score: 0,
 			health: 0,
 			breaksCombo: Flags.BADS_BREAK_COMBO
 		});
@@ -104,7 +114,7 @@ class RatingManager
 			name: "shit",
 			window: getWindow("shit"),
 			accuracy: 0.25,
-			score: 50,
+			score: -50,
 			health: -1.0 / 100 * 2,
 			breaksCombo: Flags.SHITS_BREAK_COMBO
 		});
@@ -143,6 +153,8 @@ class RatingManager
 			ratingData.push(newRating);
 
 		ratingData.sort((a, b) -> Reflect.compare(a.window, b.window));
+		for (i => window in ratingData)
+			window.judgementIndex = i;
 		onRatingAdded.dispatch(newRating);
 	}
 
@@ -209,4 +221,6 @@ final class Rating
 	 * Whether the rating is hittable or not.
 	 */
 	@:optional public var hittable:Bool = true;
+
+	@:optional public var judgementIndex:Null<Int> = null;
 }
