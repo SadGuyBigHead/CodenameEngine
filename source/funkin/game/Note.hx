@@ -97,7 +97,7 @@ class Note extends StrumLineSprite
 	/**
 	 * Name of the splash.
 	 */
-	public var splash:String = "default";
+	public var splash:String = "game/notes/splash";
 
 	public var strumID(get, never):Int;
 

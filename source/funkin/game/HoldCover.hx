@@ -1,5 +1,8 @@
 package funkin.game;
 
+using flixel.util.FlxColorTransformUtil;
+using util.ColorTransformTools;
+
 class HoldCover extends StrumLineSprite
 {
 	public var timer:Float;
@@ -16,7 +19,7 @@ class HoldCover extends StrumLineSprite
 		frames = Paths.getSparrowAtlas(noteSkin.covers.asset);
 
 		final useQuants:Bool = (Options.quants && noteSkin.arrows.quants != null && noteSkin.receptors.judgementAnims != null);
-		final anims = noteSkin.covers.anims[useQuants ? 0 : (col % noteSkin.covers.anims.length)];
+		final anims = noteSkin.covers.anims[col % noteSkin.covers.anims.length];
 
 		animation.addByPrefix('start', anims.start.name, anims.start.fps ?? 24, false);
 		animation.addByPrefix('hold', anims.hold.name, anims.hold.fps ?? 24, true);
@@ -30,6 +33,11 @@ class HoldCover extends StrumLineSprite
 		// offset.y += 100;
 		active = false;
 		visible = false;
+
+		if (useQuants)
+		{
+			colorTransform.setOffsets(255.0, 255.0, 255.0, 0.0);
+		}
 	}
 
 	public function start(timer:Float)

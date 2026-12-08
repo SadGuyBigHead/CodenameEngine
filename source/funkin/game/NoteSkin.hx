@@ -321,6 +321,9 @@ final class NoteSkinReceptorJudgementAnims
 class NoteSkinSplash
 {
 	@:optional
+	public var asset:String;
+
+	@:optional
 	public var hues:Array<Float>;
 	
 	public function new() {}

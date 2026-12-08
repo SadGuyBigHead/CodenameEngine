@@ -22,7 +22,7 @@ final class SplashHandler extends FlxTypedGroup<SplashGroup>
 	{
 		if (!grpMap.exists(name))
 		{
-			var grp = new SplashGroup();
+			var grp = new SplashGroup(name);
 			grpMap.set(name, grp);
 			add(grp);
 		}
