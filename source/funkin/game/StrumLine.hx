@@ -386,7 +386,10 @@ class StrumLine extends FlxTypedGroup<Strum>
 		{
 			// makes it feel kinda nicer like a transition sorta
 			if (endDist > note.strum.confirmLength * .4)
-				note.strum.press(__updateNote_songPos);
+			{
+				note.strum.lastHit = __updateNote_songPos;
+				note.strum.playStateAnim();
+			}
 		}
 
 		if (!event.held)
@@ -674,7 +677,7 @@ class StrumLine extends FlxTypedGroup<Strum>
 
 		if (!event.cancelled)
 		{
-			receptor.loadNoteSkin(skin);
+			receptor.noteSkin = skin;
 		}
 
 		receptor.cpu = cpu;
@@ -688,7 +691,6 @@ class StrumLine extends FlxTypedGroup<Strum>
 			FlxTween.tween(receptor, {y: receptor.y + 10, alpha: 1}, 1,
 				{ease: FlxEase.circOut, startDelay: 0.5 + (0.2 * i * (4 / (data?.keyCount ?? 4)))});
 		}
-		receptor.playAnim('static');
 
 		insert(i, receptor);
 		holdCovers.insert(i, new HoldCover(i, skin));

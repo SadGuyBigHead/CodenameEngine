@@ -145,6 +145,11 @@ class Note extends StrumLineSprite
 
 	public var noteSkin:NoteSkin;
 
+	public var animAngle:Float = .0;
+
+	// 0 when quants are off
+	public var quantIndex:Int;
+
 	private static function customTypePathExists(path:String)
 	{
 		if (__customNoteTypeExists.exists(path))
@@ -188,7 +193,8 @@ class Note extends StrumLineSprite
 		var notePath = (this.noteType != null && customTypePathExists(customType)) ? 'game/notes/${this.noteType}' : 'game/notes/default';
 
 		var event = EventManager.get(NoteCreationEvent)
-			.recycle(this, strumID, this.noteType, noteTypeID, (PlayState.instance != null) ? (PlayState.instance.strumLines.members.indexOf(strumLine)) : strumLine.ID, mustPress, notePath, @:privateAccess
+			.recycle(this, strumID, this.noteType, noteTypeID,
+				(PlayState.instance != null) ? (PlayState.instance.strumLines.members.indexOf(strumLine)) : strumLine.ID, mustPress, notePath, @:privateAccess
 				strumLine.strumScale * Flags.DEFAULT_NOTE_SCALE, animSuffix);
 
 		if (PlayState.instance != null)
@@ -200,17 +206,41 @@ class Note extends StrumLineSprite
 		{
 			frames = Paths.getFrames(event.noteSprite);
 
-			final anims = noteSkin.arrows.anims[event.strumID % noteSkin.arrows.anims.length];
+			final quants = noteSkin.arrows.quants;
+			final useQuants:Bool = Options.quants && quants != null;
+			final anims = if (!useQuants)
+			{
+				if (noteSkin.arrows.anims.length == 0)
+					throw "Invalid noteskin";
+				noteSkin.arrows.anims[event.strumID % noteSkin.arrows.anims.length];
+			}
+			else
+			{
+				if (quants.anims.length == 0)
+					throw "Invalid noteskin";
+				quantIndex = getQuantIndex(beatTime);
+				final animList = quants.anims[event.strumID % quants.anims.length];
+				animList[quantIndex.clamp(0, animList.length - 1)];
+			}
+			if (anims.scroll.angle != null)
+			{
+				animAngle = anims.scroll.angle;
+			}
+			if (useQuants && quants.angles != null)
+			{
+				animAngle += quants.angles[event.strumID % quants.angles.length];
+			}
+
+			final hold = anims.hold ?? anims.scroll;
 
 			animation.addByPrefix("scroll", anims.scroll.name, anims.scroll.fps ?? 0);
-			animation.addByPrefix("hold", anims.holdBody.name, anims.holdBody.fps ?? 0);
-			animation.addByPrefix("holdend", anims.holdCap.name, anims.holdCap.fps ?? 0);
+			animation.addByPrefix("hold", hold.name, hold.fps ?? 0);
 			scale.set(event.noteScale, event.noteScale).scale(noteSkin.scale); // skin scale always forced
 			antialiasing = true;
 		}
-		animation.play("scroll");
+		animation.play(sustainLength > .0 ? "hold" : "scroll");
 		targetFrame = frame;
-		
+
 		centerSprite();
 
 		if (PlayState.instance != null)
@@ -220,6 +250,20 @@ class Note extends StrumLineSprite
 		}
 
 		hold = new HoldNote(this);
+	}
+
+	public static final QUANT_LIST:Array<Int> = [4, 8, 12, 16, 24, 32, 48, 64, 192];
+
+	// THANK YOU ARCADE DATE <33333333
+	public static function getQuantIndex(beat:Float):Int
+	{
+		final beatRow = Math.round(beat * 48);
+		for (i in 0...QUANT_LIST.length)
+		{
+			if (beatRow % (192 / QUANT_LIST[i]) == 0)
+				return i;
+		}
+		return QUANT_LIST.length - 1;
 	}
 
 	/**
@@ -316,7 +360,7 @@ class HoldNote implements IFlxDestroyable
 	public var invalid:Bool;
 
 	public var graphic:FlxGraphic;
-	public var holdFrames:HoldFrames;
+	public var holdFrames:HoldGraphics;
 
 	public var hit(get, never):Bool;
 
@@ -371,8 +415,8 @@ class HoldNote implements IFlxDestroyable
 			return;
 		}
 		final holdFrames = PlayState.instance.noteRenderer.graphics.getHoldFrames(note);
-		body = holdFrames.getHoldFrame(note.noteData, false);
-		cap = holdFrames.getHoldFrame(note.noteData, true);
+		body = holdFrames.getHoldFrame(note.noteData, note.quantIndex, false);
+		cap = holdFrames.getHoldFrame(note.noteData, note.quantIndex, true);
 		validate();
 
 		if (invalid)

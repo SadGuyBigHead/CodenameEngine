@@ -7,4 +7,6 @@ class Splash extends StrumLineSprite
 	 * WARNING: It can be null
 	 */
 	public var strum:Null<Strum>;
+
+	public var hue:Float;
 }

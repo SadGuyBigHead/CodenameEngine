@@ -2758,6 +2758,7 @@ class PlayState extends MusicBeatState
 				rating.name = "shit";
 				rating.score = 50;
 				rating.accuracy = 0.25;
+				rating.judgementIndex = 4;
 			}
 			else if (noteDiff > hitWindow * 0.75)
 			{
@@ -2765,6 +2766,7 @@ class PlayState extends MusicBeatState
 				rating.name = "bad";
 				rating.score = 100;
 				rating.accuracy = 0.45;
+				rating.judgementIndex = 3;
 			}
 			else if (noteDiff > hitWindow * 0.2)
 			{
@@ -2772,6 +2774,7 @@ class PlayState extends MusicBeatState
 				rating.name = "good";
 				rating.score = 200;
 				rating.accuracy = 0.75;
+				rating.judgementIndex = 2;
 			}
 			else
 			{
@@ -2780,6 +2783,7 @@ class PlayState extends MusicBeatState
 				rating.score = 300;
 				rating.accuracy = 1;
 				rating.splash = true;
+				rating.judgementIndex = 0;
 			}
 		}
 
@@ -2799,6 +2803,7 @@ class PlayState extends MusicBeatState
 					note.animSuffix.getDefault(note.strumID < strumLine.members.length ? strumLine.members[note.strumID].animSuffix : strumLine.animSuffix),
 					"game/score/", "", note.strumID, 0, null, 0, rating.name, false, 0.6, true, 0.85, true, true, iconP2);
 		}
+		event.judgementIndex = rating.judgementIndex; // bro idc
 		event = scripts.event(strumLine != null && !strumLine.cpu ? "onPlayerHit" : "onDadHit", event);
 		strumLine.onHit.dispatch(event);
 		gameAndCharsEvent("onNoteHit", event);
@@ -2860,7 +2865,7 @@ class PlayState extends MusicBeatState
 			if (event.note.strum != null)
 			{
 				if (!event.strumGlowCancelled)
-					event.note.strum.press(event.note.strumTime);
+					event.note.strum.press(event.note.strumTime, event.judgementIndex);
 				if (event.showSplash && Options.splashesEnabled && !forceHideSplashes)
 					splashHandler.showSplash(event.note.splash, event.note.strum);
 			}

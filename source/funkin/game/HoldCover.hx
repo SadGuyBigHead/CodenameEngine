@@ -15,7 +15,8 @@ class HoldCover extends StrumLineSprite
 		this.noteSkin = noteSkin;
 		frames = Paths.getSparrowAtlas(noteSkin.covers.asset);
 
-		final anims = noteSkin.covers.anims[col % noteSkin.covers.anims.length];
+		final useQuants:Bool = (Options.quants && noteSkin.arrows.quants != null && noteSkin.receptors.judgementAnims != null);
+		final anims = noteSkin.covers.anims[useQuants ? 0 : (col % noteSkin.covers.anims.length)];
 
 		animation.addByPrefix('start', anims.start.name, anims.start.fps ?? 24, false);
 		animation.addByPrefix('hold', anims.hold.name, anims.hold.fps ?? 24, true);

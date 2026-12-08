@@ -27,6 +27,8 @@ class Options
 	 */
 	public static var naughtyness:Bool = true;
 
+	public static var quants:Bool = false;
+
 	public static var downscroll:Bool = false;
 	public static var centeredFields:Bool = false;
 	public static var ghostTapping:Bool = true;

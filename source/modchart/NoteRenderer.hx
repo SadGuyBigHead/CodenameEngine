@@ -43,8 +43,6 @@ using util.ColorTransformTools;
 @:noCustomClass
 class NoteRenderer extends flixel.FlxBasic
 {
-	final SPLASH_HUES:Vector<Float> = cast [19.58, 22.28, 21.18, 18.42];
-
 	public var graphics:PlayFieldGraphics = new PlayFieldGraphics();
 
 	// multiplier for the amount of players.. so like 2 would mean 4 players where 3 and 4 copies 1 and 2

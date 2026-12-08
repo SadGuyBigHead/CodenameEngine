@@ -238,7 +238,7 @@ final class NoteRenderer2D extends NoteRenderer
 		{
 			splash.setPosition(splash.strum.x, splash.strum.y);
 
-			drawSprite(camera, pn, splash, null, SPLASH_HUES[splash.strum.ID]);
+			drawSprite(camera, pn, splash, null, splash.hue);
 			ct.copyTo(splash.colorTransform);
 		}
 	}

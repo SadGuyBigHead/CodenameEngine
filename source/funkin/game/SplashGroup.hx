@@ -35,6 +35,8 @@ final class SplashGroup extends FlxTypedGroup<Splash>
 		spr.animation.play(Std.string(FlxG.random.int(1, 2)), true);
 		spr.angle = FlxG.random.float(-360, 360);
 		spr.centerSprite();
+		final hues:Array<Float> = event.strum?.noteSkin?.splashes?.hues;
+		spr.hue = hues == null ? .0 : hues[spr.ID % hues.length];
 		return spr;
 	}
 }

@@ -1,5 +1,6 @@
 package modchart;
 
+import flixel.util.FlxColor;
 import funkin.game.Note;
 import flixel.math.FlxRect;
 import openfl.display.BitmapData;
@@ -10,6 +11,8 @@ import openfl.geom.Rectangle;
 import openfl.geom.Matrix;
 import flixel.math.FlxMath;
 import flixel.math.FlxPoint;
+import flixel.math.FlxMatrix;
+import openfl.geom.Point;
 import dave.Vector;
 
 using flixel.util.FlxColorTransformUtil;
@@ -22,19 +25,19 @@ using flixel.util.FlxColorTransformUtil;
 @:access(flixel.graphics.FlxGraphic.shader)
 class PlayFieldGraphics implements IFlxDestroyable
 {
-	var holdFrames:Map<String, HoldFrames> = [];
+	var holdFrames:Map<String, HoldGraphics> = [];
 
 	public function new()
 	{
 	}
 
 	@:nullSafety(Off)
-	public function getHoldFrames(note:Note):HoldFrames
+	public function getHoldFrames(note:Note):HoldGraphics
 	{
 		final key = note.graphic.assetsKey;
 		if (holdFrames.exists(key))
 			return holdFrames.get(key);
-		final frames = new HoldFrames(note, Options.antialiasing);
+		final frames = new HoldGraphics(note, Options.antialiasing);
 		holdFrames.set(key, frames);
 		return frames;
 	}
@@ -60,68 +63,57 @@ class PlayFieldGraphics implements IFlxDestroyable
 @:access(flixel.graphics.FlxGraphic)
 @:access(openfl.geom.Matrix.__pool)
 @:access(openfl.geom.Rectangle.__pool)
-class HoldFrames implements IFlxDestroyable
+@:access(openfl.geom.Point.__pool)
+class HoldGraphics implements IFlxDestroyable
 {
 	// under ideal circumstances, these will all be the same graphic
-	public var holdBodyFrames = new Array<FlxFrame>();
-	public var holdCapFrames = new Array<FlxFrame>();
+	public var holdFrames = new Array<HoldFrames>();
 	public var graphics = new Array<FlxGraphic>();
 
 	public function new(note:Note, aa:Bool)
 	{
 		final frames = note.frames;
-		final anims = note.noteSkin.arrows.anims;
 		final aa = aa;
 
-		var bodyFrames = new Vector<FlxFrame>(anims.length);
-		var capFrames = new Vector<FlxFrame>(anims.length);
-
+		final padding = aa ? 2 : 0;
 		var groups:Array<HoldFrameGroup> = [];
 
-		for (col => anim in anims)
+		function pushFrameEntry(body:HoldFrameEntry, cap:HoldFrameEntry)
 		{
-			final bodyName:String = anim.holdBody.name;
-			final capName:String = anim.holdCap.name;
-			final body = frames.getByName(bodyName + "0000") ?? frames.getByName(bodyName);
-			var cap = frames.getByName(capName + "0000") ?? frames.getByName(capName);
-
-			if (body == null || cap == null)
-				throw 'Cant find frames for body/cap! (look: $bodyName, $capName)'; 
-
-
-			bodyFrames[col] = body;
-			capFrames[col] = cap;
-		}
-
-		final padding = aa ? 2 : 0;
-		// now that we've found out if we need to seperate caps..
-		for (col in 0...anims.length)
-		{
-			var foundGroup = false;
-
-			final body:HoldFrameEntry = {
-				direction: col,
-				array: holdBodyFrames,
-				frame: bodyFrames[col],
-				pos: 0,
-				cap: false
-			}
-			final cap:HoldFrameEntry = {
-				direction: col,
-				array: holdCapFrames,
-				frame: capFrames[col],
-				pos: 0,
-				cap: true
-			}
-			final h = body.frame.frame.height;
+			var groupFound:Null<HoldFrameGroup> = null;
+			final h = Math.max(cap.frame.frame.height, body.frame.frame.height);
 			for (group in groups)
 			{
-				if (FlxMath.equal(group.height, h))
+				var foundBody:Null<HoldFrameEntry> = null;
+				var foundCap:Null<HoldFrameEntry> = null;
+				for (frame in group.frames)
 				{
-					group.frames.push(body);
-					group.frames.push(cap);
-					foundGroup = true;
-					break;
+					if (frame.frame == body.frame)
+					{
+						foundBody = body;
+					}
+					if (frame.frame == cap.frame)
+					{
+						foundCap = cap;
+					}
+				}
+				if (foundBody != null && foundCap != null)
+				{
+					foundBody.directions = foundBody.directions.concat(body.directions);
+					foundBody.quants = foundBody.quants.concat(body.quants);
+					// cant think of a noteskin like this but JUST INCASE
+					if (foundBody == foundCap)
+						return;
+					foundCap.directions = foundCap.directions.concat(cap.directions);
+					foundCap.quants = foundCap.quants.concat(cap.quants);
+					return;
+				}
+
+				if (groupFound != null)
+					continue;
+				if (FlxMath.equal(group.height, h, 1 + FlxMath.EPSILON))
+				{
+					groupFound = group;
 				}
 				else
 				{
@@ -129,13 +121,104 @@ class HoldFrames implements IFlxDestroyable
 				}
 			}
 
-			if (!foundGroup)
+			if (groupFound == null)
 			{
 				groups.push({height: cast h, frames: [body, cap]});
 			}
+			else
+			{
+				groupFound.frames.push(body);
+				groupFound.frames.push(cap);
+				// it shouldn't matter too much if one pixel gets cut off
+				groupFound.height = cast Math.min(groupFound.height, h);
+			}
 		}
 
-		final matrix = Matrix.__pool.get();
+		final useQuants:Bool = Options.quants && note.noteSkin.arrows.quants != null;
+
+		if (!useQuants)
+		{
+			final anims = note.noteSkin.arrows.anims;
+
+			for (col => anim in anims)
+			{
+				final bodyName:String = anim.holdBody.name;
+				final capName:String = anim.holdCap.name;
+				final bodyFrame:FlxFrame = frames.getByName(bodyName + "0000") ?? frames.getByName(bodyName);
+				var capFrame:FlxFrame = frames.getByName(capName + "0000") ?? frames.getByName(capName);
+
+				if (bodyFrame == null || capFrame == null)
+					throw 'Cant find frames for body/cap! (look: $bodyName, $capName)';
+
+				final body:HoldFrameEntry = {
+					directions: [col],
+					quants: [0],
+					array: holdFrames,
+					frame: bodyFrame,
+					pos: 0,
+					cap: false,
+					width: bodyFrame.sourceSize.x,
+					height: bodyFrame.sourceSize.y
+				}
+				final cap:HoldFrameEntry = {
+					directions: [col],
+					quants: [0],
+					array: holdFrames,
+					frame: capFrame,
+					pos: 0,
+					cap: true,
+					width: capFrame.sourceSize.x,
+					height: capFrame.sourceSize.y
+				}
+
+				pushFrameEntry(body, cap);
+			}
+		}
+		else
+		{
+			final quants = note.noteSkin.arrows.quants;
+
+			for (col in 0...quants.anims.length)
+			{
+				for (quant in 0...quants.anims[col].length)
+				{
+					final anim = quants.anims[col][quant];
+
+					final bodyName:String = anim.holdBody.name;
+					final capName:String = anim.holdCap.name;
+					final bodyFrame:FlxFrame = frames.getByName(bodyName + "0000") ?? frames.getByName(bodyName);
+					final capFrame:FlxFrame = frames.getByName(capName + "0000") ?? frames.getByName(capName);
+
+					if (bodyFrame == null || capFrame == null)
+						throw 'Cant find frames for body/cap! (look: $bodyName, $capName)';
+
+					final body:HoldFrameEntry = {
+						directions: [col],
+						quants: [quant],
+						array: holdFrames,
+						frame: bodyFrame,
+						pos: 0,
+						cap: false,
+						width: bodyFrame.sourceSize.x,
+						height: bodyFrame.sourceSize.y
+					}
+					final cap:HoldFrameEntry = {
+						directions: [col],
+						quants: [quant],
+						array: holdFrames,
+						frame: capFrame,
+						pos: 0,
+						cap: true,
+						width: capFrame.sourceSize.x,
+						height: capFrame.sourceSize.y
+					}
+
+					pushFrameEntry(body, cap);
+				}
+			}
+		}
+
+		final matrix = new FlxMatrix();
 		final clipRect = Rectangle.__pool.get();
 		// get this like this so we can draw with it
 		Main.forceGPUOnlyBitmapsOff = true;
@@ -154,9 +237,9 @@ class HoldFrames implements IFlxDestroyable
 			for (frame in group.frames)
 			{
 				frame.pos = w;
-				w += Math.ceil(frame.frame.frame.width) + padding;
+				w += Math.ceil(frame.width) + padding;
 				// we want to loop the body frame until we can fit the cap
-				while (frame.cap && frame.frame.frame.height >= (aa ? h - (padding + 1) : h))
+				while (frame.cap && frame.height >= (aa ? h - (padding + 1) : h))
 					h += group.height;
 			}
 
@@ -170,15 +253,36 @@ class HoldFrames implements IFlxDestroyable
 			for (frame in group.frames)
 			{
 				final frameRect = frame.frame.frame;
-				final bodies = Math.ceil(h / frame.frame.frame.height);
+				final bodies = Math.ceil(h / frame.height);
 				if (draw)
 				{
 					matrix.identity();
-					matrix.translate(frame.pos - frameRect.x, -frameRect.y);
-					clipRect.setTo(frame.pos, 0, frameRect.width, frameRect.height);
+					if (frame.frame.angle != ANGLE_0)
+					{
+						if (frame.frame.angle != ANGLE_90)
+						{
+							matrix.rotateByNegative90();
+							matrix.translate(frame.pos - frameRect.y, frameRect.x + frame.height);
+						}
+						else
+						{
+							matrix.rotateByPositive90();
+							matrix.translate(frame.pos + frameRect.y + frame.height, -frameRect.x);
+						}
+					}
+					else
+					{
+						matrix.translate(frame.pos - frameRect.x, -frameRect.y);
+					}
+					clipRect.setTo(frame.pos, .0, frame.width, frame.height);
 					inline function drawToBitmap()
 					{
 						graphic.bitmap.draw(noteBitmap, matrix, null, null, clipRect, false);
+					}
+					inline function moveY(y:Float)
+					{
+						matrix.translate(0, y);
+						clipRect.y += y;
 					}
 					if (frame.cap)
 					{
@@ -186,8 +290,7 @@ class HoldFrames implements IFlxDestroyable
 						// draw one pixel of the top of the cap at the bottom to prevent weird wrapping seams
 						if (aa)
 						{
-							matrix.translate(0, h - 1);
-							clipRect.y = h - 1;
+							moveY(h - 1);
 							drawToBitmap();
 						}
 					}
@@ -196,46 +299,84 @@ class HoldFrames implements IFlxDestroyable
 						for (_ in 0...bodies)
 						{
 							drawToBitmap();
-							matrix.translate(0, frame.frame.frame.height);
-							clipRect.y += frame.frame.frame.height;
+							moveY(frame.height);
 						}
 					}
 				}
 				final newFrame = new FlxFrame(graphic);
-				newFrame.offset.y = bodies; // store scale in a value we don't use
 				newFrame.name = frame.frame.name + "-generated"; // AI GENERATED MODS
-				newFrame.frame = FlxRect.get(frame.pos, 0, frameRect.width, frameRect.height);
-				newFrame.sourceSize.set(frameRect.width, frameRect.height);
-				frame.array[frame.direction] = newFrame;
+				newFrame.frame = FlxRect.get(frame.pos, 0, frame.width, frame.height);
+				newFrame.sourceSize.set(frame.width, frame.height);
+
+				for (direction in frame.directions)
+				{
+					for (quant in frame.quants)
+					{
+						frame.array[direction] ??= {bodies: [], caps: []}
+						if (frame.cap)
+						{
+							frame.array[direction].caps[quant] = newFrame;
+						}
+						else
+						{
+							frame.array[direction].bodies[quant] = newFrame;
+						}
+					}
+				}
+
+				//if (note.noteType == "Shape Note")
+				//{
+				//	final dummySpr = new FlxSprite(0, 0, graphic);
+				//	dummySpr.scrollFactor.set();
+				//	dummySpr.screenCenter();
+				//	dummySpr.y += graphic.height * i;
+				//	FlxG.state.add(dummySpr);
+				//}
 			}
 		}
 
 		// cleanup
 		noteBitmap.dispose();
-		Matrix.__pool.release(matrix);
 		Rectangle.__pool.release(clipRect);
 	}
 
-	public inline function getHoldFrame(direction:Int, cap:Bool)
+	public function getHoldFrame(direction:Int, quantIndex:Int, cap:Bool)
 	{
-		return cap ? holdCapFrames[direction] : holdBodyFrames[direction];
+		final frames = cap ? holdFrames[direction % holdFrames.length].caps : holdFrames[direction % holdFrames.length].bodies;
+		return frames[quantIndex.clamp(0, frames.length - 1)];
 	}
 
 	public function destroy()
 	{
-		holdBodyFrames = FlxDestroyUtil.destroyArray(holdBodyFrames);
-		holdCapFrames = FlxDestroyUtil.destroyArray(holdCapFrames);
+		if (holdFrames != null)
+		{
+			for (frames in holdFrames)
+			{
+				frames.bodies = FlxDestroyUtil.destroyArray(frames.bodies);
+				frames.caps = FlxDestroyUtil.destroyArray(frames.caps);
+			}
+			holdFrames = null;
+		}
 		graphics = null;
 	}
 }
 
+private typedef HoldFrames =
+{
+	bodies:Array<FlxFrame>,
+	caps:Array<FlxFrame>,
+}
+
 private typedef HoldFrameEntry =
 {
-	direction:Int,
-	array:Array<FlxFrame>,
+	directions:Array<Int>,
+	quants:Array<Int>,
+	array:Array<HoldFrames>,
 	frame:FlxFrame,
 	pos:Int,
-	cap:Bool
+	cap:Bool,
+	width:Float,
+	height:Float
 }
 
 private typedef HoldFrameGroup =

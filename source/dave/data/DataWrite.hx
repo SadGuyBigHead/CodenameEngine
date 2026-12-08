@@ -16,7 +16,7 @@ import hxjsonast.Printer;
 // @:nullSafety // no
 class DataWrite
 {
-	static final JSON_FORMAT:String = "    ";
+	static final JSON_FORMAT:String = "\t";
 
 	// ======================
 	// GENERAL

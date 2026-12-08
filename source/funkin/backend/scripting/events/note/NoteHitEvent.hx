@@ -11,6 +11,7 @@ final class NoteHitEvent extends CancellableEvent
 	@:dox(hide) public var deleteNote:Bool = true;
 	@:dox(hide) public var unmuteVocals:Bool = true;
 	@:dox(hide) public var enableCamZooming:Bool = true;
+	@:dox(hide) public var judgementIndex:Null<Int> = null;
 
 	/**
 	 * Whenever a miss should be added.
