@@ -1,0 +1,7 @@
+<!DOCTYPE codename-engine-stage>
+<stage name="jerky" folder="stages/jerky/" zoom="0.75">
+	<sprite name="bg" sprite="bg" x="-4292" y="-1933" skewx="0" skewy="0"/>
+	<girlfriend x="-278" y="-234"/>
+	<dad x="-491" y="-346"/>
+	<boyfriend x="128" y="-365"/>
+</stage>

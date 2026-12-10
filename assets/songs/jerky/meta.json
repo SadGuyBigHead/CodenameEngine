@@ -1,0 +1,22 @@
+{
+	"customValues": {
+		"charters": "Jaduplex",
+		"artists": "gitgato, Jaduplex",
+		"composers": "gitgato",
+		"programmers": "Jaduplex"
+	},
+	"color": "#AE4834",
+	"opponentModeAllowed": true,
+	"icon": "openbald",
+	"vinylId": "default",
+	"difficulties": [
+		"normal"
+	],
+	"coopAllowed": false,
+	"ostName": "jerky",
+	"stepsPerBeat": 4,
+	"displayName": "jerky",
+	"needsVoices": true,
+	"beatsPerMeasure": 4,
+	"bpm": 115
+}
