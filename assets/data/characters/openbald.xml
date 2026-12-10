@@ -1,0 +1,8 @@
+<!DOCTYPE codename-engine-character>
+<character x="110" y="180" scale="2" camx="140" camy="115" color="#AE4834" applyStageMatrix="true">
+	<anim name="idle" anim="!anims/idle" loop="true"/>
+	<anim name="singUP" anim="!anims/up"/>
+	<anim name="singLEFT" anim="!anims/left"/>
+	<anim name="singRIGHT" anim="!anims/right"/>
+	<anim name="singDOWN" anim="!anims/down"/>
+</character>
