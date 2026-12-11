@@ -16,6 +16,7 @@ import openfl.geom.Point;
 import dave.Vector;
 
 using flixel.util.FlxColorTransformUtil;
+using util.FlxFrameTools;
 
 #if !modchart_debug
 @:fileXml('tags="haxe,release"')
@@ -88,11 +89,11 @@ class HoldGraphics implements IFlxDestroyable
 				var foundCap:Null<HoldFrameEntry> = null;
 				for (frame in group.frames)
 				{
-					if (frame.frame == body.frame)
+					if (!frame.cap && frame.frame == body.frame)
 					{
 						foundBody = body;
 					}
-					if (frame.frame == cap.frame)
+					if (frame.cap && frame.frame == cap.frame)
 					{
 						foundCap = cap;
 					}
@@ -101,9 +102,6 @@ class HoldGraphics implements IFlxDestroyable
 				{
 					foundBody.directions = foundBody.directions.concat(body.directions);
 					foundBody.quants = foundBody.quants.concat(body.quants);
-					// cant think of a noteskin like this but JUST INCASE
-					if (foundBody == foundCap)
-						return;
 					foundCap.directions = foundCap.directions.concat(cap.directions);
 					foundCap.quants = foundCap.quants.concat(cap.quants);
 					return;
@@ -157,8 +155,8 @@ class HoldGraphics implements IFlxDestroyable
 					frame: bodyFrame,
 					pos: 0,
 					cap: false,
-					width: bodyFrame.sourceSize.x,
-					height: bodyFrame.sourceSize.y
+					width: bodyFrame.getFrameWidth(),
+					height: bodyFrame.getFrameHeight()
 				}
 				final cap:HoldFrameEntry = {
 					directions: [col],
@@ -167,8 +165,8 @@ class HoldGraphics implements IFlxDestroyable
 					frame: capFrame,
 					pos: 0,
 					cap: true,
-					width: capFrame.sourceSize.x,
-					height: capFrame.sourceSize.y
+					width: capFrame.getFrameWidth(),
+					height: capFrame.getFrameHeight()
 				}
 
 				pushFrameEntry(body, cap);
@@ -199,8 +197,8 @@ class HoldGraphics implements IFlxDestroyable
 						frame: bodyFrame,
 						pos: 0,
 						cap: false,
-						width: bodyFrame.sourceSize.x,
-						height: bodyFrame.sourceSize.y
+						width: bodyFrame.getFrameWidth(),
+						height: bodyFrame.getFrameHeight()
 					}
 					final cap:HoldFrameEntry = {
 						directions: [col],
@@ -209,8 +207,8 @@ class HoldGraphics implements IFlxDestroyable
 						frame: capFrame,
 						pos: 0,
 						cap: true,
-						width: capFrame.sourceSize.x,
-						height: capFrame.sourceSize.y
+						width: capFrame.getFrameWidth(),
+						height: capFrame.getFrameHeight()
 					}
 
 					pushFrameEntry(body, cap);
@@ -253,6 +251,7 @@ class HoldGraphics implements IFlxDestroyable
 			for (frame in group.frames)
 			{
 				final frameRect = frame.frame.frame;
+				final sourceSize = frame.frame.sourceSize;
 				final bodies = Math.ceil(h / frame.height);
 				if (draw)
 				{
@@ -262,12 +261,12 @@ class HoldGraphics implements IFlxDestroyable
 						if (frame.frame.angle != ANGLE_90)
 						{
 							matrix.rotateByNegative90();
-							matrix.translate(frame.pos - frameRect.y, frameRect.x + frame.height);
+							matrix.translate(frame.pos - frameRect.y, frameRect.x + sourceSize.y);
 						}
 						else
 						{
 							matrix.rotateByPositive90();
-							matrix.translate(frame.pos + frameRect.y + frame.height, -frameRect.x);
+							matrix.translate(frame.pos + frameRect.y + sourceSize.y, -frameRect.x);
 						}
 					}
 					else
