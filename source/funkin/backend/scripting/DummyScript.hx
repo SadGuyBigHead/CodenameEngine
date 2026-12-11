@@ -25,4 +25,9 @@ class DummyScript extends Script
 
 		return null;
 	}
+
+	override function toString():String
+	{
+		return "DummyScript";
+	}
 }

@@ -1,5 +1,6 @@
 package modchart;
 
+import funkin.game.StrumLineSprite;
 import funkin.game.Note;
 import funkin.game.Splash;
 import flixel.math.FlxMatrix;
@@ -49,11 +50,13 @@ using util.ColorTransformTools;
 @:allow(funkin.game.JudgementDisplay)
 final class NoteRenderer2D extends NoteRenderer
 {
-	var simpleShader = new SimpleShader();
+	var simpleShader:SimpleShader = new SimpleShader();
 
 	var matrix:FlxMatrix = new FlxMatrix();
 
 	var clippedFrame:FlxFrame;
+
+	var point:FlxPoint = FlxPoint.get();
 
 	override function drawReceptors(camera:FlxCamera, pn:Int)
 	{
@@ -61,10 +64,47 @@ final class NoteRenderer2D extends NoteRenderer
 		{
 			final dark:Float = getReceptorDark(col, pn);
 			receptor.colorTransform.setOffsets(dark, dark, dark, 0);
-			receptor.angle += receptor.animAngle;
-			drawSprite(camera, pn, receptor, null);
-			receptor.angle -= receptor.animAngle;
-			ct.copyTo(receptor.colorTransform);
+			drawSprite(camera, pn, receptor);
+		}
+	}
+
+	override function drawReceptorGlows(camera:FlxCamera, above:Bool, pn:Int)
+	{
+		for (col => receptor in strumLine(pn).members)
+		{
+			if (!receptor.noteSkin.receptors.overlayConfirmGlow || receptor.noteSkin.receptors.confirmGlowOverNotes != above)
+			{
+				continue;
+			}
+
+			final prevFrame = receptor.frame;
+			final prevWidth = receptor.width;
+			final prevHeight = receptor.height;
+			final prevOriginX = receptor.origin.x;
+			final prevOriginY = receptor.origin.y;
+			final prevOffsetX = receptor.offset.x;
+			final prevOffsetY = receptor.offset.y;
+			final prevAnimAngle = receptor.animAngle;
+			final prevAnimAlpha = receptor.animAlpha;
+			final prevAnimScale = receptor.animScale;
+
+			receptor.colorTransform.setOffsets(0.0, 0.0, 0.0, 0.0);
+
+			receptor.doGlow(false, false, true);
+			drawSprite(camera, pn, receptor);
+			receptor.doGlow(false);
+			drawSprite(camera, pn, receptor);
+
+			receptor.frame = prevFrame;
+			receptor.width = prevWidth;
+			receptor.height = prevHeight;
+			receptor.origin.x = prevOriginX;
+			receptor.origin.y = prevOriginY;
+			receptor.offset.x = prevOffsetX;
+			receptor.offset.y = prevOffsetY;
+			receptor.animAngle = prevAnimAngle;
+			receptor.animAlpha = prevAnimAlpha;
+			receptor.animScale = prevAnimScale;
 		}
 	}
 
@@ -90,18 +130,15 @@ final class NoteRenderer2D extends NoteRenderer
 
 			if (note.__distance > strumLine.drawDistanceMax)
 				break;
-			else if (note.hold.invalid
-				|| note.sustainLength <= 0
-				|| note.held
-				&& !note.holdMiss
-				&& conductor.songPosition > note.endTime)
+			else if (note.hold.invalid || note.sustainLength <= 0 || note.held && !note.holdMiss && conductor.songPosition > note.endTime)
 				continue;
 			final hold = note.hold;
+			final receptor = strumLine.members[hold.column];
 
 			final startY = ((note.held && !note.holdMiss) ? Math.max(.0, note.__distance) : note.__distance);
 			final endY = note.strum.getDistance(note, hold.endMs);
 
-			var capY = endY - hold.capHeight;
+			var capY = receptor.noteSkin.receptors.cutOffHoldCap ? endY : endY - hold.capHeight;
 			final bodyHeight = capY - startY;
 
 			// check if we are really gonna draw
@@ -138,7 +175,7 @@ final class NoteRenderer2D extends NoteRenderer
 				hold.bodyMatrix.tx -= x;
 				hold.bodyMatrix.ty -= y;
 				for (_ in 0...FlxDrawQuadsItem.VERTICES_PER_QUAD)
-					pushRGBHueColor(null, 0, drawItem);
+					pushHueColor(0, drawItem);
 			}
 
 			// draw cap
@@ -169,7 +206,7 @@ final class NoteRenderer2D extends NoteRenderer
 					hold.capMatrix.ty -= y;
 
 					for (_ in 0...FlxDrawQuadsItem.VERTICES_PER_QUAD)
-						pushRGBHueColor(null, 0, drawItem);
+						pushHueColor(0, drawItem);
 				}
 			}
 
@@ -191,8 +228,15 @@ final class NoteRenderer2D extends NoteRenderer
 		while (i >= 0)
 		{
 			final note = ng.__loopSprite = ng.members[i--];
-			if (!note?.exists || note.held && !note.holdMiss && note.strumTime <= conductor.songPosition)
+			final receptor = strumLine.members[note.noteData] ?? strumLine.members[0];
+			final visuallyHeld:Bool = note.held && !note.holdMiss && note.strumTime <= conductor.songPosition;
+			if (!note?.exists || !receptor.noteSkin?.receptors.keepNotesOnHold && visuallyHeld)
 				continue;
+
+			if (receptor.noteSkin?.receptors.keepNotesOnHold && visuallyHeld)
+			{
+				note.__distance = .0;
+			}
 
 			// better draw distance based on pixel distance rather than song distance
 			if (isTooClose(note.__distance, pn))
@@ -207,20 +251,34 @@ final class NoteRenderer2D extends NoteRenderer
 			final originalX = note.x;
 			final originalY = note.y;
 			note.applyStrumPos();
-			note.angle += note.animAngle;
-			drawSprite(camera, pn, note, null);
-			note.angle -= note.animAngle;
+			drawSprite(camera, pn, note);
 			note.x = originalX;
 			note.y = originalY;
 		}
 		ng.__currentlyLooping = oldCur;
 	}
 
-	override function drawSprite(camera:FlxCamera, pn:Int, sprite:FlxSprite, rgbColor:Null<RGBColor> = null, hue:Float = .0)
+	override function drawSprite(camera:FlxCamera, pn:Int, sprite:StrumLineSprite)
 	{
+		if (sprite.alpha <= .0 || sprite.animAlpha <= .0)
+		{
+			return;
+		}
 		// override shader
 		sprite.shader = simpleShader;
+		final a:Float = sprite.alpha;
+		sprite.alpha *= sprite.animAlpha;
+		sprite.angle += sprite.animAngle;
+
+		point.copyFrom(sprite.scale);
+		sprite.scale.scale(sprite.animScale);
+
 		sprite.drawComplex(camera);
+
+		sprite.alpha = a;
+		sprite.angle -= sprite.animAngle;
+
+		sprite.scale.copyFrom(point);
 
 		// push our custom stuff
 		final item = camera._headTiles;
@@ -228,7 +286,7 @@ final class NoteRenderer2D extends NoteRenderer
 
 		for (_ in 0...FlxDrawQuadsItem.VERTICES_PER_QUAD)
 		{
-			pushRGBHueColor(rgbColor, hue, item);
+			pushHueColor(sprite.hue, item);
 		}
 	}
 
@@ -240,7 +298,7 @@ final class NoteRenderer2D extends NoteRenderer
 				continue;
 			splash.setPosition(splash.strum.x, splash.strum.y);
 
-			drawSprite(camera, pn, splash, null, splash.hue);
+			drawSprite(camera, pn, splash);
 		}
 	}
 
@@ -257,7 +315,7 @@ final class NoteRenderer2D extends NoteRenderer
 		}
 	}
 
-	function pushRGBHueColor<T>(rgbColor:RGBColor, hue:Float, item:FlxDrawBaseItem<T>)
+	function pushHueColor<T>(hue:Float, item:FlxDrawBaseItem<T>)
 	{
 		item.hue.push(hue);
 	}

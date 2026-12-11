@@ -1,5 +1,6 @@
 package modchart;
 
+import funkin.game.StrumLineSprite;
 import funkin.game.Note;
 import funkin.game.Splash;
 import flixel.math.FlxMatrix;
@@ -266,7 +267,7 @@ final class NoteRenderer3D extends NoteRenderer
 		ng.__currentlyLooping = oldCur;
 	}
 
-	override function drawSprite(camera:FlxCamera, pn:Int, sprite:FlxSprite, rgbColor:Null<RGBColor> = null, hue:Float = .0)
+	override function drawSprite(camera:FlxCamera, pn:Int, sprite:StrumLineSprite)
 	{
 		
 	}

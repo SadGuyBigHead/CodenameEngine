@@ -31,8 +31,15 @@ final class SplashGroup extends FlxTypedGroup<Splash>
 		return spr;
 	}
 
-	public function splash(event:SplashShowEvent)
+	public function splash(event:SplashShowEvent):Null<Splash>
 	{
+		final noteSkin:NoteSkin = event.strum?.noteSkin;
+
+		if (noteSkin.splashes?.disabled)
+		{
+			return null;
+		}
+
 		final strumScale = event.strum.strumLine.strumScale;
 		final spr = recycle(null, splashFactory);
 		spr.ID = event.strum.ID;
@@ -41,7 +48,6 @@ final class SplashGroup extends FlxTypedGroup<Splash>
 		spr.angle = FlxG.random.float(-360, 360);
 		spr.centerSprite();
 		
-		final noteSkin:NoteSkin = event.strum?.noteSkin;
 		final useQuants:Bool = (Options.quants && noteSkin?.arrows.quants != null && noteSkin?.receptors.judgementAnims != null);
 		if (useQuants)
 		{

@@ -1,9 +1,15 @@
 package funkin.game;
 
+import funkin.backend.scripting.Script;
+import funkin.backend.scripting.ScriptPack;
 import flixel.math.FlxPoint;
 import flixel.util.typeLimit.OneOfTwo;
 import funkin.backend.system.Conductor;
 import funkin.game.NoteSkin;
+import flixel.graphics.frames.FlxFrame;
+import haxe.ds.StringMap;
+import haxe.io.Path;
+import dave.Vector;
 
 class Strum extends StrumLineSprite
 {
@@ -49,6 +55,13 @@ class Strum extends StrumLineSprite
 
 	public var confirmLength:Float;
 
+	public var column(get, never):Int;
+
+	inline function get_column():Int
+	{
+		return ID;
+	}
+
 	// Copy fields
 	public var copyStrumCamera:Bool = true;
 	public var copyStrumScrollX:Bool = true;
@@ -58,22 +71,33 @@ class Strum extends StrumLineSprite
 	public var updateNotesPosY:Bool = true;
 	public var extraCopyFields(default, set):Array<String> = [];
 
-	public var animAngle:Float;
+	public var glow:Glow = {alpha: 0, angle: 0, scale: 1.0}
+	public var holdGlow:Glow = {alpha: 0, angle: 0, scale: 1.0}
 
-	var judgementAnimAngle:Float;
+	public var judgementGlowFrames:Map<String, GlowFrames<Vector<FlxFrame>>> = [];
+	public var columnGlowFrames:Map<String, GlowFrames<FlxFrame>> = [];
+
+	public var judgementGlowFrame:GlowFrames<Vector<FlxFrame>>;
+	public var columnGlowFrame:GlowFrames<FlxFrame>;
+
+	var judgementAnimAngle:Map<String, Float> = [];
 
 	public var variant(default, set):String;
 
 	function set_variant(variant:String):String
 	{
 		variant ??= "normal";
+		final prevVariant:String = this.variant;
+		this.variant = variant;
 		variantAnims = animMap[variant] ?? animMap["normal"];
-		if (this.variant == variant)
+		judgementGlowFrame = judgementGlowFrames[variant] ?? judgementGlowFrames["normal"];
+		columnGlowFrame = columnGlowFrames[variant] ?? columnGlowFrames["normal"];
+		if (prevVariant == variant)
 		{
 			return variant;
 		}
 
-		final transitionAnim:String = "transition-" + this.variant + "-" + variant;
+		final transitionAnim:String = "transition-" + prevVariant + "-" + variant;
 		if (state == STATIC && animation.exists(transitionAnim))
 		{
 			inStateAnim = false;
@@ -85,7 +109,7 @@ class Strum extends StrumLineSprite
 			playStateAnim(false);
 		}
 
-		return this.variant = variant;
+		return variant;
 	}
 
 	public var variantAnims:NoteSkinReceptorAnimations;
@@ -115,10 +139,20 @@ class Strum extends StrumLineSprite
 			return noteSkin;
 		}
 		this.noteSkin = noteSkin;
+
+		trace("NOTESKIN", noteSkin.id);
+
+		script = Script.create(Paths.script("images/" + noteSkin.id + "_strum"));
+		trace("SCRIPT", script);
+		script.set("StrumState", StrumState);
+		script.load();
+		scripts.call("create");
+
 		frames = Paths.getFrames(noteSkin.id);
 		antialiasing = true;
 
 		animMap = noteSkin.receptors.anims[column % noteSkin.receptors.anims.length];
+		trace("ANIMMAP", animMap);
 
 		// var doShape:Bool = false;
 		// for (frame in frames.frames)
@@ -163,15 +197,19 @@ class Strum extends StrumLineSprite
 			}
 			else
 			{
-				final prefix:String = variant == "normal" ? "" : (variant + "-");
+				final prefix:String = getVariantPrefix(variant);
 
-				animation.addByPrefix(prefix + "static", anims.staticAnim.name, anims.staticAnim.fps ?? 24, false);
-				animation.addByPrefix(prefix + "pressed", anims.pressed.name, anims.pressed.fps ?? 24, false);
-				animation.addByPrefix(prefix + "confirm", anims.confirm.name, anims.confirm.fps ?? 24, false);
+				final staticAnim = anims.staticAnim;
+				final pressedAnim = anims.pressed ?? staticAnim;
+				final confirmAnim = anims.confirm ?? staticAnim;
+				final holdConfirmAnim = anims.holdConfirm ?? confirmAnim;
 
-				// trace("ok", prefix, prefix + "static", anims.staticAnim.name, animation.exists(prefix + "static"));
-				// trace("ok", prefix, prefix + "pressed", anims.staticAnim.name, animation.exists(prefix + "pressed"));
-				// trace("ok", prefix, prefix + "confirm", anims.staticAnim.name, animation.exists(prefix + "confirm"));
+				animation.addByPrefix(prefix + "static", staticAnim.name, staticAnim.fps ?? 24, false);
+				animation.addByPrefix(prefix + "pressed", pressedAnim.name, pressedAnim.fps ?? 24, false);
+				animation.addByPrefix(prefix + "confirm", confirmAnim.name, confirmAnim.fps ?? 24, false);
+				animation.addByPrefix(prefix + "holdConfirm", holdConfirmAnim.name, holdConfirmAnim.fps ?? 24, false);
+
+				columnGlowFrames[variant] = new GlowFrames<FlxFrame>(getAnimFrame(prefix + "confirm"), getAnimFrame(prefix + "holdConfirm"));
 			}
 		}
 
@@ -180,10 +218,26 @@ class Strum extends StrumLineSprite
 		{
 			for (variant => judgementAnim in judgementAnims)
 			{
-				final prefix = variant == "normal" ? "" : variant + "-";
+				final prefix = getVariantPrefix(variant);
+
+				judgementGlowFrames[variant] = new GlowFrames<Vector<FlxFrame>>(new Vector<FlxFrame>(judgementAnim.anims.length));
+				if (judgementAnim.holdConfirm != null)
+				{
+					animation.addByPrefix(prefix + "judgementHold", judgementAnim.holdConfirm.name, judgementAnim.holdConfirm.fps ?? 24, false);
+					judgementGlowFrames[variant].hold = getAnimFrame(prefix + "judgementHold");
+				}
+				if (judgementAnim.pressed != null)
+				{
+					animation.addByPrefix(prefix + "pressedQuants", judgementAnim.pressed.name, judgementAnim.pressed.fps ?? 24, false);
+				}
+
 				for (i => anim in judgementAnim.anims)
-					animation.addByPrefix(prefix + "judgement" + Std.string(i), anim.name, anim.fps ?? 24, false);
-				judgementAnimAngle = judgementAnim.angles != null ? judgementAnim.angles[column] : .0;
+				{
+					final name:String = prefix + "judgement" + Std.string(i);
+					animation.addByPrefix(name, anim.name, anim.fps ?? 24, false);
+					judgementGlowFrames[variant].hit[i] = getAnimFrame(name);
+				}
+				judgementAnimAngle[variant] = judgementAnim.angles != null ? judgementAnim.angles[column] : .0;
 			}
 		}
 
@@ -201,11 +255,11 @@ class Strum extends StrumLineSprite
 			confirmLength = confirm.numFrames * (1 / confirm.frameRate) * 1000;
 		}
 
-		targetFrame = frames.frames[(animation.getByName("static")?.frames[0] ?? 0)];
-
+		trace("ok setting");
 		variant = "normal";
 		state = STATIC;
 		centerSprite();
+		scripts.call("postCreate");
 
 		return this.noteSkin = noteSkin;
 	}
@@ -214,15 +268,45 @@ class Strum extends StrumLineSprite
 
 	function set_state(state:StrumState)
 	{
+		final stateChanged:Bool = this.state != state;
 		this.state = state;
 		playStateAnim(true);
+		if (stateChanged)
+		{
+			scripts.callOne("stateChanged", state);
+		}
 		return state;
 	}
 
+	public var glowJudgement:Null<Int>;
+
 	public var inStateAnim:Bool;
 
+	public var script(default, set):Script;
+
+	function set_script(script:Script):Script
+	{
+		if (scripts == null)
+			(scripts = new ScriptPack("Strum")).setParent(this);
+
+		var lastIndex = scripts.scripts.indexOf(this.script);
+		if (lastIndex >= 0)
+		{
+			if (script == null) // last != null && new == null
+				scripts.scripts.splice(lastIndex, 1);
+			else // last != null && new != null
+				scripts.scripts[lastIndex] = script;
+		}
+		else if (script != null) // last == null
+			scripts.insert(0, script);
+
+		return this.script = script;
+	}
+
+	public var scripts:ScriptPack;
+
 	var animMap:Map<String, NoteSkinReceptorAnimations> = [];
-	
+
 	var transitionMap:Map<String, NoteSkinReceptorAnimations> = [];
 
 	public function new(x = .0, y = .0)
@@ -344,6 +428,7 @@ class Strum extends StrumLineSprite
 
 	public override function update(elapsed:Float)
 	{
+		scripts.callOne("update", elapsed);
 		super.update(elapsed);
 
 		if (inStateAnim && state == STATIC)
@@ -351,18 +436,19 @@ class Strum extends StrumLineSprite
 			centerSprite();
 		}
 
-		//if (cpu)
-		//{
+		// if (cpu)
+		// {
 		//	switch state
 		//	{
-		//		case GLOW(_):
+		//		case GLOW:
 		//			if (lastHit + (Conductor.instance.crochet * 0.5) < Conductor.instance.songPosition)
 		//			{
 		//				state = STATIC;
 		//			}
 		//		default:
 		//	}
-		//}
+		// }
+		scripts.callOne("updatePost", elapsed);
 	}
 
 	public override function draw()
@@ -439,7 +525,7 @@ class Strum extends StrumLineSprite
 		{
 			state = PRESSED;
 		}
-		else if (state == PRESSED && (justReleased || !pressed))
+		else if ((state == PRESSED || state == GLOW && noteSkin.receptors.playPressedOnConfirm) && (justReleased || !pressed))
 		{
 			state = STATIC;
 		}
@@ -452,31 +538,73 @@ class Strum extends StrumLineSprite
 	public inline function press(time:Float, ?judgement:Int)
 	{
 		lastHit = time;
-		state = GLOW(judgement);
+		state = GLOW;
+		glowJudgement = judgement;
 	}
 
 	public function playStateAnim(forced:Bool = true)
 	{
-		final prefix:String = variant == "normal" ? "" : (variant + "-");
+		if (variant == null)
+		{
+			throw "STOP";
+		}
+		final prefix:String = getVariantPrefix(variant);
 
 		switch state
 		{
-			case STATIC:
+			// stupid
+			case _ if (state == PRESSED || state == GLOW && noteSkin.receptors.playPressedOnConfirm):
+				final quantsPressed:String = prefix + "pressedQuants";
+				final useQuantsPressed:Bool = Options.quants && animation.exists(quantsPressed);
+				if (useQuantsPressed)
+				{
+					animation.play(quantsPressed, forced);
+					animAngle = judgementAnimAngle[variant];
+				}
+				else
+				{
+					animation.play(prefix + "pressed", forced);
+					animAngle = variantAnims.pressed.angle ?? 0;
+				}
+			case GLOW if (!noteSkin.receptors.overlayConfirmGlow):
+				doGlow(true, forced);
+			default:
 				animation.play(prefix + "static", forced);
 				animAngle = variantAnims.staticAnim.angle ?? 0;
-			case PRESSED:
-				animation.play(prefix + "pressed", forced);
-				animAngle = variantAnims.pressed.angle ?? 0;
-			case GLOW(judgement):
-				final judgementAnim:String = prefix + 'judgement$judgement';
-				final useConfirm:Bool = !Options.quants || (judgement == null || !animation.exists(judgementAnim));
-				final glowAnim:String = useConfirm ? (prefix + "confirm") : judgementAnim;
-				animation.play(glowAnim, forced);
-				// ok whatever im hungry as hell bro
-				animAngle = (useConfirm ? (variantAnims.confirm.angle ?? 0) : judgementAnimAngle);
 		}
 		inStateAnim = true;
 		centerSprite();
+	}
+
+	public function doGlow(asAnim:Bool, forced:Bool = true, hold:Bool = false)
+	{
+		final prefix:String = getVariantPrefix(variant);
+		final judgementAnim:String = prefix + 'judgement$glowJudgement';
+		final useConfirm:Bool = !Options.quants || (glowJudgement == null || !animation.exists(judgementAnim));
+		final glowAnim:String = useConfirm ? (prefix + "confirm") : judgementAnim;
+		if (asAnim)
+		{
+			animation.play(glowAnim, forced);
+		}
+		else
+		{
+			final cgf = columnGlowFrame;
+			final jgf = judgementGlowFrame;
+			if (!hold)
+			{
+				frame = useConfirm ? cgf.hit : jgf.hit[glowJudgement.clamp(0, jgf.hit.length)];
+			}
+			else
+			{
+				frame = useConfirm ? cgf.hold : jgf.hold;
+			}
+			centerSprite();
+		}
+		// ok whatever im hungry as hell bro
+		final glow = hold ? holdGlow : glow;
+		animAngle = glow.angle + (useConfirm ? (variantAnims.confirm.angle ?? 0) : judgementAnimAngle[variant]);
+		animScale = glow.scale;
+		animAlpha = glow.alpha;
 	}
 
 	function onAnimFinish(name:String)
@@ -490,9 +618,35 @@ class Strum extends StrumLineSprite
 				}
 			case PRESSED:
 				// pressed is a pressing pressed
-			case GLOW(_):
-				state = STATIC;
+			case GLOW:
+				if (!noteSkin.receptors.playPressedOnConfirm || strumLine?.cpu)
+				{
+					state = STATIC;
+				}
 		}
+	}
+
+	inline function getAnimFrame(name:String):FlxFrame
+	{
+		return frames.frames[(animation.getByName(name)?.frames[0] ?? 0)];
+	}
+
+	inline function getVariantPrefix(variant:String):String
+	{
+		return variant == "normal" ? "" : (variant + "-");
+	}
+}
+
+// stupid
+class GlowFrames<T>
+{
+	public var hit:T;
+	public var hold:FlxFrame;
+
+	public function new(hit:T, ?hold:FlxFrame)
+	{
+		this.hit = hit;
+		this.hold = hold;
 	}
 }
 
@@ -500,5 +654,12 @@ enum StrumState
 {
 	STATIC;
 	PRESSED;
-	GLOW(?judgement:Null<Int>);
+	GLOW;
+}
+
+typedef Glow =
+{
+	alpha:Float,
+	angle:Float,
+	scale:Float
 }

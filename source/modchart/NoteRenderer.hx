@@ -1,5 +1,6 @@
 package modchart;
 
+import funkin.game.StrumLineSprite;
 import funkin.game.Note;
 import funkin.game.Splash;
 import flixel.math.FlxMatrix;
@@ -49,9 +50,9 @@ class NoteRenderer extends flixel.FlxBasic
 	public final playerMult:Int = 1;
 
 	public final players:Int;
-	
+
 	var splashes:Vector<Array<Splash>>;
-	
+
 	var game:PlayState;
 
 	var ct = new ColorTransform();
@@ -91,9 +92,11 @@ class NoteRenderer extends flixel.FlxBasic
 	public function drawPlayField(camera:FlxCamera, pn:Int)
 	{
 		drawReceptors(camera, pn);
+		drawReceptorGlows(camera, false, pn);
 		drawHolds(camera, pn);
 		drawHoldCovers(camera, pn);
 		drawArrows(camera, pn);
+		drawReceptorGlows(camera, true, pn);
 		drawSplashes(camera, pn);
 	}
 
@@ -121,11 +124,15 @@ class NoteRenderer extends flixel.FlxBasic
 	{
 	}
 
+	function drawHoldCovers(camera:FlxCamera, pn:Int)
+	{
+	}
+
 	function drawArrows(camera:FlxCamera, pn:Int)
 	{
 	}
 
-	function drawSprite(camera:FlxCamera, pn:Int, sprite:FlxSprite, rgbColor:Null<RGBColor> = null, hue:Float = .0)
+	function drawReceptorGlows(camera:FlxCamera, above:Bool, pn:Int)
 	{
 	}
 
@@ -133,9 +140,8 @@ class NoteRenderer extends flixel.FlxBasic
 	{
 	}
 
-	function drawHoldCovers(camera:FlxCamera, pn:Int)
+	function drawSprite(camera:FlxCamera, pn:Int, sprite:StrumLineSprite)
 	{
-		
 	}
 
 	// get our codenames i dont like codenames
@@ -163,13 +169,19 @@ class NoteRenderer extends flixel.FlxBasic
 
 	public inline function splashAdded(splash:Splash)
 	{
-		for (m in 0...playerMult)
-			splashes[splash.strum.strumLine.ID + (m * game.strumLines.length)].push(splash);
+		if (splash != null)
+		{
+			for (m in 0...playerMult)
+				splashes[splash.strum.strumLine.ID + (m * game.strumLines.length)].push(splash);
+		}
 	}
 
 	public inline function splashKilled(splash:Splash)
 	{
-		for (m in 0...playerMult)
-			splashes[splash.strum.strumLine.ID + (m * game.strumLines.length)].remove(splash);
+		if (splash != null)
+		{
+			for (m in 0...playerMult)
+				splashes[splash.strum.strumLine.ID + (m * game.strumLines.length)].remove(splash);
+		}
 	}
 }

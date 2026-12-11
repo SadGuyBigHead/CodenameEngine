@@ -385,7 +385,7 @@ class StrumLine extends FlxTypedGroup<Strum>
 		if (!event.strumGlowCancelled)
 		{
 			// makes it feel kinda nicer like a transition sorta
-			if (endDist > note.strum.confirmLength * .4)
+			if (endDist > note.strum.confirmLength * (note.strum.noteSkin?.receptors.holdEndTransitionLength ?? 0.4))
 			{
 				note.strum.lastHit = __updateNote_songPos;
 				note.strum.playStateAnim();

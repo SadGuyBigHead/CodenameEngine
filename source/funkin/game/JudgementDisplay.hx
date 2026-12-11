@@ -9,9 +9,9 @@ import flixel.system.FlxAssets.FlxShader;
 
 class JudgementDisplay extends FlxContainer
 {
-	public var judgement:FlxSprite;
-	public var combo:FlxTypedContainer<FlxSprite>;
-	public var holdJudgements:FlxTypedContainer<FlxSprite>;
+	public var judgement:StrumLineSprite;
+	public var combo:FlxTypedContainer<StrumLineSprite>;
+	public var holdJudgements:FlxTypedContainer<StrumLineSprite>;
 
 	public var ratings:RatingManager;
 
@@ -70,8 +70,8 @@ class JudgementDisplay extends FlxContainer
 
 		this.ratings = ratings;
 
-		combo = new FlxTypedContainer<FlxSprite>();
-		holdJudgements = new FlxTypedContainer<FlxSprite>();
+		combo = new FlxTypedContainer<StrumLineSprite>();
+		holdJudgements = new FlxTypedContainer<StrumLineSprite>();
 
 		asset = "game/judgement";
 		add(combo);
@@ -160,7 +160,7 @@ class JudgementDisplay extends FlxContainer
 		for (i in 0...comboStr.length)
 		{
 			final digit:String = comboStr.charAt(i);
-			final digitSpr:FlxSprite = combo.members[i];
+			final digitSpr:StrumLineSprite = combo.members[i];
 			digitSpr.revive();
 			digitSpr.animation.play(digit, true);
 			digitSpr.updateHitbox();
@@ -179,7 +179,7 @@ class JudgementDisplay extends FlxContainer
 
 		final lanes:Int = strumLine.data.keyCount ?? 4;
 		final id:Int = column + (strumLine.ID * lanes);
-		var judgement:FlxSprite = null;
+		var judgement:StrumLineSprite = null;
 		for (i => spr in holdJudgements.members)
 		{
 			if (spr.ID == id)
@@ -190,7 +190,7 @@ class JudgementDisplay extends FlxContainer
 		}
 		if (judgement == null)
 		{
-			judgement = constructHoldJudgement(holdJudgements.recycle(null, FlxSprite.new.bind(0, 0, null)));
+			judgement = constructHoldJudgement(holdJudgements.recycle(null, StrumLineSprite.new.bind(0, 0, null)));
 		}
 		else
 		{
@@ -206,7 +206,7 @@ class JudgementDisplay extends FlxContainer
 		tween(judgement);
 	}
 
-	function tween(spr:FlxSprite)
+	function tween(spr:StrumLineSprite)
 	{
 		FlxTween.cancelTweensOf(spr);
 		final scaleX:Float = spr.scale.x;
@@ -217,9 +217,9 @@ class JudgementDisplay extends FlxContainer
 			.then(FlxTween.tween(spr, {alpha: 0}, .2, {ease: FlxEase.sineOut, startDelay: .5, onComplete: _ -> spr.kill()}));
 	}
 
-	function constructJudgement(?spr:FlxSprite):FlxSprite
+	function constructJudgement(?spr:StrumLineSprite):StrumLineSprite
 	{
-		spr ??= new FlxSprite();
+		spr ??= new StrumLineSprite();
 		if (spr.frames != assetFrames)
 		{
 			spr.frames = assetFrames;
@@ -235,9 +235,9 @@ class JudgementDisplay extends FlxContainer
 		return spr;
 	}
 
-	function constructNumber(?spr:FlxSprite):FlxSprite
+	function constructNumber(?spr:StrumLineSprite):StrumLineSprite
 	{
-		spr ??= new FlxSprite();
+		spr ??= new StrumLineSprite();
 		if (spr.frames != assetFrames)
 		{
 			spr.frames = assetFrames;
@@ -251,9 +251,9 @@ class JudgementDisplay extends FlxContainer
 		return spr;
 	}
 
-	function constructHoldJudgement(?spr:FlxSprite):FlxSprite
+	function constructHoldJudgement(?spr:StrumLineSprite):StrumLineSprite
 	{
-		spr ??= new FlxSprite();
+		spr ??= new StrumLineSprite();
 		if (spr.frames != assetFrames)
 		{
 			spr.frames = assetFrames;

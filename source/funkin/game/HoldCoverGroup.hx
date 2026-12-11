@@ -14,8 +14,10 @@ class HoldCoverGroup extends FlxTypedGroup<HoldCover>
 
 	public function noteHit(note:Note)
 	{
-		if (note.sustainLength <= 0)
+		if (note.sustainLength <= 0 || note.noteSkin.covers.disabled)
+		{
 			return;
+		}
 		if (awaitingHoldCovers[note.strumID] == null || awaitingHoldCovers[note.strumID].endTime < note.endTime)
 		{
 			awaitingHoldCovers[note.strumID] = note;

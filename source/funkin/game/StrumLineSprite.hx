@@ -4,14 +4,13 @@ import flixel.graphics.frames.FlxFrame;
 
 class StrumLineSprite extends FlxSprite
 {
-	public var column(get, never):Int;
+	public var animAngle:Float;
 
-	inline function get_column():Int
-	{
-		return ID;
-	}
+	public var animScale:Float = 1.0;
 
-	var targetFrame:FlxFrame;
+	public var animAlpha:Float = 1.0;
+
+	public var hue:Float;
 	
 	public function centerSprite()
 	{

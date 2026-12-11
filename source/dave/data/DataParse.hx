@@ -152,15 +152,15 @@ class DataParse
 		{
 			case JArray(values):
 				final arr:Array<Float> = cast Tools.getValue(json);
-				return FlxPoint.get(DaveMathUtil.getFloat(arr[0]), DaveMathUtil.getFloat(arr[1]));
+				return FlxPoint.get(DaveMathUtil.getFloat(arr[0], 1.0), DaveMathUtil.getFloat(arr[1], 1.0));
 			case JObject(fields):
 				final dyn:Dynamic = Tools.getValue(json);
-				return FlxPoint.get(DaveMathUtil.getFloat(dyn?.x), DaveMathUtil.getFloat(dyn?.y));
+				return FlxPoint.get(DaveMathUtil.getFloat(dyn?.x, 1.0), DaveMathUtil.getFloat(dyn?.y, 1.0));
 			case JNumber(f):
 				final num:Float = DaveMathUtil.getFloat(f, 1.0);
 				return FlxPoint.get(num, num);
 			default:
-				return FlxPoint.get();
+				return FlxPoint.get(1.0, 1.0);
 		}
 	}
 

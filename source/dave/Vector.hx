@@ -64,6 +64,11 @@ abstract Vector<T>(BaseVector<T>) from BaseVector<T> to BaseVector<T>
 		return this[key] = value;
 	}
 
+	public inline function clear():Void
+	{
+		length = 0;
+	}
+
 	public inline function toArray():Array<T>
 	{
 		return this.toArray();

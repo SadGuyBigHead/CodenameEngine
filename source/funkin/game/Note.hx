@@ -145,8 +145,6 @@ class Note extends StrumLineSprite
 
 	public var noteSkin:NoteSkin;
 
-	public var animAngle:Float = .0;
-
 	// 0 when quants are off
 	public var quantIndex:Int;
 
@@ -239,7 +237,6 @@ class Note extends StrumLineSprite
 			antialiasing = true;
 		}
 		animation.play(sustainLength > .0 ? "hold" : "scroll");
-		targetFrame = frame;
 
 		centerSprite();
 
