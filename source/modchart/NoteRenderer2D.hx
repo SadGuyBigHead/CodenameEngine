@@ -72,26 +72,25 @@ final class NoteRenderer2D extends NoteRenderer
 	{
 		for (col => receptor in strumLine(pn).members)
 		{
-			if (!receptor.noteSkin.receptors.overlayConfirmGlow || receptor.noteSkin.receptors.confirmGlowOverNotes != above)
+			if (!receptor.noteSkin.receptors.overlayConfirmGlow || !receptor.noteSkin.receptors.confirmGlowOverNotes && above)
 			{
 				continue;
 			}
 
-			final prevFrame = receptor.frame;
-			final prevWidth = receptor.width;
-			final prevHeight = receptor.height;
-			final prevOriginX = receptor.origin.x;
-			final prevOriginY = receptor.origin.y;
-			final prevOffsetX = receptor.offset.x;
-			final prevOffsetY = receptor.offset.y;
-			final prevAnimAngle = receptor.animAngle;
-			final prevAnimAlpha = receptor.animAlpha;
-			final prevAnimScale = receptor.animScale;
+			final prevFrame:FlxFrame = receptor.frame;
+			final prevWidth:Float = receptor.width;
+			final prevHeight:Float = receptor.height;
+			final prevOriginX:Float = receptor.origin.x;
+			final prevOriginY:Float = receptor.origin.y;
+			final prevOffsetX:Float = receptor.offset.x;
+			final prevOffsetY:Float = receptor.offset.y;
 
 			receptor.doGlow(false, false, true);
 			drawSprite(camera, pn, receptor);
+			receptor.applyLastAnim();
 			receptor.doGlow(false);
 			drawSprite(camera, pn, receptor);
+			receptor.applyLastAnim();
 
 			receptor.frame = prevFrame;
 			receptor.width = prevWidth;
@@ -100,9 +99,6 @@ final class NoteRenderer2D extends NoteRenderer
 			receptor.origin.y = prevOriginY;
 			receptor.offset.x = prevOffsetX;
 			receptor.offset.y = prevOffsetY;
-			receptor.animAngle = prevAnimAngle;
-			receptor.animAlpha = prevAnimAlpha;
-			receptor.animScale = prevAnimScale;
 		}
 	}
 

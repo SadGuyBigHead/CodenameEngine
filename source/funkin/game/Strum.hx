@@ -7,6 +7,7 @@ import flixel.util.typeLimit.OneOfTwo;
 import funkin.backend.system.Conductor;
 import funkin.game.NoteSkin;
 import flixel.graphics.frames.FlxFrame;
+import openfl.display.BlendMode;
 import haxe.ds.StringMap;
 import haxe.io.Path;
 import dave.Vector;
@@ -81,6 +82,7 @@ class Strum extends StrumLineSprite
 	public var columnGlowFrame:GlowFrames<FlxFrame>;
 
 	var judgementAnimAngle:Map<String, Float> = [];
+	var judgementAnimBlend:Map<String, BlendMode> = [];
 
 	public var variant(default, set):String;
 
@@ -114,28 +116,12 @@ class Strum extends StrumLineSprite
 
 	public var variantAnims:NoteSkinReceptorAnimations;
 
-	public var shapeMode(default, set):Bool = false;
-
-	public function set_shapeMode(isShape:Bool)
-	{
-		if (isShape == shapeMode)
-		{
-			return isShape;
-		}
-
-		shapeMode = isShape;
-
-		variant = isShape ? "shape" : "normal";
-		centerSprite();
-		return isShape;
-	}
-
 	public var noteSkin(default, set):NoteSkin;
 
 	function set_noteSkin(noteSkin:NoteSkin)
 	{
 		glow = {alpha: 1.0, angle: 0, scale: 1.0}
-		holdGlow = {alpha: 1.0, angle: 0, scale: 1.0}
+		holdGlow = {alpha: 0.0, angle: 0, scale: 1.0}
 		if (this.noteSkin == noteSkin)
 		{
 			return noteSkin;
@@ -154,17 +140,6 @@ class Strum extends StrumLineSprite
 		antialiasing = true;
 
 		animMap = noteSkin.receptors.anims[column % noteSkin.receptors.anims.length];
-		//trace("ANIMMAP", animMap);
-
-		// var doShape:Bool = false;
-		// for (frame in frames.frames)
-		// {
-		//	if (frame.name.startsWith(shape.staticAnim.name))
-		//	{
-		//		doShape = true;
-		//		break;
-		//	}
-		// }
 
 		for (variant => anims in animMap)
 		{
@@ -240,6 +215,7 @@ class Strum extends StrumLineSprite
 					judgementGlowFrames[variant].hit[i] = getAnimFrame(name);
 				}
 				judgementAnimAngle[variant] = judgementAnim.angles != null ? judgementAnim.angles[column] : .0;
+				judgementAnimBlend[variant] = (judgementAnim.blend?.toLowerCase());
 			}
 		}
 
@@ -257,7 +233,6 @@ class Strum extends StrumLineSprite
 			confirmLength = confirm.numFrames * (1 / confirm.frameRate) * 1000;
 		}
 
-		trace("ok setting");
 		variant = "normal";
 		state = STATIC;
 		centerSprite();
@@ -558,6 +533,7 @@ class Strum extends StrumLineSprite
 			case _ if (state == PRESSED || state == GLOW && noteSkin.receptors.playPressedOnConfirm):
 				final quantsPressed:String = prefix + "pressedQuants";
 				final useQuantsPressed:Bool = Options.quants && animation.exists(quantsPressed);
+				applyAnim(variantAnims.pressed);
 				if (useQuantsPressed)
 				{
 					animation.play(quantsPressed, forced);
@@ -566,13 +542,12 @@ class Strum extends StrumLineSprite
 				else
 				{
 					animation.play(prefix + "pressed", forced);
-					animAngle = variantAnims.pressed.angle ?? 0;
 				}
 			case GLOW if (!noteSkin.receptors.overlayConfirmGlow):
 				doGlow(true, forced);
 			default:
 				animation.play(prefix + "static", forced);
-				animAngle = variantAnims.staticAnim.angle ?? 0;
+				applyAnim(variantAnims.staticAnim);
 		}
 		inStateAnim = true;
 		centerSprite();
@@ -602,11 +577,18 @@ class Strum extends StrumLineSprite
 			}
 			centerSprite();
 		}
+		applyAnim(variantAnims.confirm);
+		if (!useConfirm)
+		{
+			animAngle = judgementAnimAngle[variant];
+			blend = judgementAnimBlend[variant];
+		}
+
 		// ok whatever im hungry as hell bro
 		final glow = hold ? holdGlow : glow;
-		animAngle = glow.angle + (useConfirm ? (variantAnims.confirm.angle ?? 0) : judgementAnimAngle[variant]);
-		animScale = glow.scale;
-		animAlpha = glow.alpha;
+		animAngle += glow.angle;
+		animScale *= glow.scale;
+		animAlpha *= glow.alpha;
 	}
 
 	function onAnimFinish(name:String)

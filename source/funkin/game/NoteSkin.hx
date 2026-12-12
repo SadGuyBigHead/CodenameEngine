@@ -501,6 +501,9 @@ final class NoteSkinReceptorJudgementAnims
 
 	@:optional
 	public var pressed:NoteSkinAnimation;
+	
+	@:optional
+	public var blend:Null<String>;
 
 	public function new()
 	{
@@ -514,6 +517,7 @@ final class NoteSkinReceptorJudgementAnims
 			this.anims[i] = other.anims[i].clone(this.anims[i]);
 		this.holdConfirm = other.holdConfirm?.clone(this.holdConfirm) ?? this.holdConfirm;
 		this.pressed = other.pressed?.clone(this.pressed) ?? this.pressed;
+		this.blend ??= other.blend;
 	}
 
 	public function clone(?anims:NoteSkinReceptorJudgementAnims)
@@ -603,6 +607,9 @@ final class NoteSkinAnimation
 	// stupid? i think this is stupid.
 	@:optional
 	public var angularVelocity:Null<Float>;
+
+	@:optional
+	public var blend:String;
 	
 	@:optional
 	@:jcustomparse(dave.data.DataParse.indices)
@@ -621,6 +628,7 @@ final class NoteSkinAnimation
 		this.scale ??= other.scale;
 		this.alpha ??= other.alpha;
 		this.angularVelocity ??= other.angularVelocity;
+		this.blend ??= other.blend;
 	}
 
 	public function clone(?anim:NoteSkinAnimation)

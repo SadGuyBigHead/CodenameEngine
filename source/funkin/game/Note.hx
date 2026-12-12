@@ -229,10 +229,7 @@ class Note extends StrumLineSprite
 
 			final targetAnim:NoteSkinAnimation = (sustainLength > .0) ? (this.mine ? holdMine : hold) : (this.mine ? mine : scroll);
 
-			animAngle = targetAnim.angle ?? 0.0;
-			animScale = targetAnim.scale ?? 1.0;
-			animAlpha = targetAnim.alpha ?? 1.0;
-			animAngularVelocity = targetAnim.angularVelocity ?? 0.0;
+			applyAnim(targetAnim);
 			if (useQuants)
 			{
 				final mineAngles:Bool = (this.mine && targetAnim != scroll && targetAnim != hold);

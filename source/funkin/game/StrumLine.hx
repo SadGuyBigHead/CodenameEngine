@@ -148,11 +148,6 @@ class StrumLine extends FlxTypedGroup<Strum>
 	 */
 	public var justStepped:Bool;
 
-	/** 
-	 * are we shape mode
-	 */
-	public var shapeMode(default, set):Bool = false;
-
 	var lastStep:Int;
 
 	private function get_ghostTapping()
@@ -778,14 +773,6 @@ class StrumLine extends FlxTypedGroup<Strum>
 	private inline function get_altAnim():Bool
 	{
 		return animSuffix == defaultAnimSuffix;
-	}
-
-	private inline function set_shapeMode(b:Bool):Bool
-	{
-		for (i in members)
-			i.shapeMode = b;
-
-		return b;
 	}
 	#end
 }
