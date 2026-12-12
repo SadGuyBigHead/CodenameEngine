@@ -88,8 +88,6 @@ final class NoteRenderer2D extends NoteRenderer
 			final prevAnimAlpha = receptor.animAlpha;
 			final prevAnimScale = receptor.animScale;
 
-			receptor.colorTransform.setOffsets(0.0, 0.0, 0.0, 0.0);
-
 			receptor.doGlow(false, false, true);
 			drawSprite(camera, pn, receptor);
 			receptor.doGlow(false);

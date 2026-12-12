@@ -1,5 +1,9 @@
 package util;
 
+#if (!macro && !eval)
+import cpp.NativeArray;
+#end
+
 class ArrayTools
 {
 	/**
@@ -9,8 +13,11 @@ class ArrayTools
 	 */
 	public static function clear<T>(array:Array<T>):Array<T>
 	{
-		while (array.length > 0)
-			array.pop();
+		#if (!cpp || macro || eval)
+		array.resize(0);
+		#else
+		NativeArray.setSize(array, 0);
+		#end
 		return array;
 	}
 

@@ -71,8 +71,8 @@ class Strum extends StrumLineSprite
 	public var updateNotesPosY:Bool = true;
 	public var extraCopyFields(default, set):Array<String> = [];
 
-	public var glow:Glow = {alpha: 0, angle: 0, scale: 1.0}
-	public var holdGlow:Glow = {alpha: 0, angle: 0, scale: 1.0}
+	public var glow:Glow;
+	public var holdGlow:Glow;
 
 	public var judgementGlowFrames:Map<String, GlowFrames<Vector<FlxFrame>>> = [];
 	public var columnGlowFrames:Map<String, GlowFrames<FlxFrame>> = [];
@@ -134,16 +134,18 @@ class Strum extends StrumLineSprite
 
 	function set_noteSkin(noteSkin:NoteSkin)
 	{
+		glow = {alpha: 1.0, angle: 0, scale: 1.0}
+		holdGlow = {alpha: 1.0, angle: 0, scale: 1.0}
 		if (this.noteSkin == noteSkin)
 		{
 			return noteSkin;
 		}
 		this.noteSkin = noteSkin;
 
-		trace("NOTESKIN", noteSkin.id);
+		//trace("NOTESKIN", noteSkin.id);
 
 		script = Script.create(Paths.script("images/" + noteSkin.id + "_strum"));
-		trace("SCRIPT", script);
+		//trace("SCRIPT", script);
 		script.set("StrumState", StrumState);
 		script.load();
 		scripts.call("create");
@@ -152,7 +154,7 @@ class Strum extends StrumLineSprite
 		antialiasing = true;
 
 		animMap = noteSkin.receptors.anims[column % noteSkin.receptors.anims.length];
-		trace("ANIMMAP", animMap);
+		//trace("ANIMMAP", animMap);
 
 		// var doShape:Bool = false;
 		// for (frame in frames.frames)

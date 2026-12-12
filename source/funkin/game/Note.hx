@@ -10,6 +10,7 @@ import funkin.backend.chart.ChartData;
 import funkin.backend.scripting.events.note.NoteCreationEvent;
 import funkin.backend.system.Conductor;
 import flixel.math.FlxMatrix;
+import funkin.game.NoteSkin;
 
 using StringTools;
 
@@ -220,23 +221,36 @@ class Note extends StrumLineSprite
 				final animList = quants.anims[event.strumID % quants.anims.length];
 				animList[quantIndex.clamp(0, animList.length - 1)];
 			}
-			if (anims.scroll.angle != null)
+
+			final scroll:NoteSkinAnimation = anims.scroll;
+			final hold:NoteSkinAnimation = anims.hold ?? scroll;
+			final mine:NoteSkinAnimation = anims.mine ?? scroll;
+			final holdMine:NoteSkinAnimation = anims.holdMine ?? mine;
+
+			final targetAnim:NoteSkinAnimation = (sustainLength > .0) ? (this.mine ? holdMine : hold) : (this.mine ? mine : scroll);
+
+			animAngle = targetAnim.angle ?? 0.0;
+			animScale = targetAnim.scale ?? 1.0;
+			animAlpha = targetAnim.alpha ?? 1.0;
+			animAngularVelocity = targetAnim.angularVelocity ?? 0.0;
+			if (useQuants)
 			{
-				animAngle = anims.scroll.angle;
-			}
-			if (useQuants && quants.angles != null)
-			{
-				animAngle += quants.angles[event.strumID % quants.angles.length];
+				final mineAngles:Bool = (this.mine && targetAnim != scroll && targetAnim != hold);
+				if (!mineAngles && quants.angles != null)
+				{
+					animAngle += quants.angles[event.strumID % quants.angles.length];
+				}
+				else if (mineAngles && quants.mineAngles != null)
+				{
+					animAngle += quants.mineAngles[event.strumID % quants.angles.length];
+				}
 			}
 
-			final hold = anims.hold ?? anims.scroll;
-
-			animation.addByPrefix("scroll", anims.scroll.name, anims.scroll.fps ?? 0);
-			animation.addByPrefix("hold", hold.name, hold.fps ?? 0);
+			animation.addByPrefix("scroll", targetAnim.name, targetAnim.fps ?? 0);
 			scale.set(event.noteScale, event.noteScale).scale(noteSkin.scale); // skin scale always forced
 			antialiasing = true;
 		}
-		animation.play(sustainLength > .0 ? "hold" : "scroll");
+		animation.play("scroll");
 
 		centerSprite();
 
