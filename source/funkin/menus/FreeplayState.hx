@@ -198,6 +198,9 @@ class FreeplayState extends MusicBeatState
 				songText.updateHitbox();
 			}
 
+			songText.storedFreeplayScaleX = songText.scale.x;
+			songText.storedFreeplayScaleY = songText.scale.y;
+
 			// using a FlxGroup is too much fuss!
 			iconArray.push(icon);
 			add(icon);
@@ -667,8 +670,8 @@ class FreeplayState extends MusicBeatState
 				{
 					// @formatter:off
 					item.scale.set(
-						lerp(item.scale.x, leavingScale, event.lerp),
-						lerp(item.scale.y, leavingScale, event.lerp)
+						lerp(item.scale.x, leavingScale * item.storedFreeplayScaleX, event.lerp),
+						lerp(item.scale.y, leavingScale * item.storedFreeplayScaleY, event.lerp)
 					);
 					// @formatter:on
 				}

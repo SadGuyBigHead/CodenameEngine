@@ -198,13 +198,15 @@ class Alphabet extends FlxSprite
 
 	public var renderMode:AlphabetRenderMode = DEFAULT;
 
-	// for menu shit
 	public var menuScrollMode:AlphabetMenuScrollMode = DEFAULT;
 	public var menuOffset:FlxPoint = FlxPoint.get();
 	public var targetY:Float = 0;
 	public var isMenuItem:Bool = false;
 	public var itemSlide:Float = 20;
 	public var itemHeight:Float = 120;
+
+	public var storedFreeplayScaleX:Float = 1;
+	public var storedFreeplayScaleY:Float = 1;
 
 	var curY:Float;
 
@@ -609,14 +611,16 @@ class Alphabet extends FlxSprite
 			return null;
 		var name = char + Std.string(index);
 		var anim = animation.getByName(name);
-		if (anim != null) return anim;
+		if (anim != null)
+			return anim;
 
-		var animPrefix = (data.isDefault) ?
-			component.anim.replace("LOWERLETTER", char.toLowerCase()).replace("UPPERLETTER", char.toUpperCase()).replace("LETTER", char) :
-			component.anim;
+		var animPrefix = (data.isDefault) ? component.anim.replace("LOWERLETTER", char.toLowerCase())
+			.replace("UPPERLETTER", char.toUpperCase())
+			.replace("LETTER", char) : component.anim;
 		animation.addByPrefix(name, animPrefix, fps);
 		anim = animation.getByName(name);
-		if (anim == null) {
+		if (anim == null)
+		{
 			failedLetters.push(char);
 			var traceIndex = (component.refIndex != null) ? 'Outline For Component Index ${component.refIndex}' : 'Component Index ${index - data.startIndex}';
 			Logs.error('Character $char: $traceIndex: Animation "$animPrefix" not found.');
