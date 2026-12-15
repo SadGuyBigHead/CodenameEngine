@@ -17,24 +17,30 @@ function onNoteHit(event)
 
 function onSustainHit(event)
 {
-	if (event.character.hasAnim("sing" + dirs[event.direction] + strumLines.members[event.player ? 1 : 0].animSuffix + "-alt"))
+	if (event.noteType == "Alt Anim Note")
 	{
-		event.animSuffix = strumLines.members[event.player ? 1 : 0].animSuffix + "-alt";
-	}
-	else
-	{
-		event.animSuffix = "-alt";
+		if (event.character.hasAnim("sing" + dirs[event.direction] + strumLines.members[event.player ? 1 : 0].animSuffix + "-alt"))
+		{
+			event.animSuffix = strumLines.members[event.player ? 1 : 0].animSuffix + "-alt";
+		}
+		else
+		{
+			event.animSuffix = "-alt";
+		}
 	}
 }
 
 function onPlayerMiss(event)
 {
-	if (event.character.hasAnim("sing" + dirs[event.direction] + "miss" + strumLines.members[event.player ? 1 : 0].animSuffix + "-alt"))
+	if (event.noteType == "Alt Anim Note")
 	{
-		event.animSuffix = "miss" + strumLines.members[event.player ? 1 : 0].animSuffix + "-alt";
-	}
-	else
-	{
-		event.animSuffix = "miss-alt";
+		if (event.character.hasAnim("sing" + dirs[event.direction] + "miss" + strumLines.members[event.player ? 1 : 0].animSuffix + "-alt"))
+		{
+			event.animSuffix = "miss" + strumLines.members[event.player ? 1 : 0].animSuffix + "-alt";
+		}
+		else
+		{
+			event.animSuffix = "miss-alt";
+		}
 	}
 }
