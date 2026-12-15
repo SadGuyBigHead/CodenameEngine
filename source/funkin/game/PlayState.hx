@@ -579,6 +579,11 @@ class PlayState extends MusicBeatState
 	public var inCutscene:Bool = false;
 
 	/**
+	 * AHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+	 */
+	public var justExitedCutscene:Bool = false;
+
+	/**
 	 * Whenever the game should play the cutscenes. Defaults to whenever the game is currently in Story Mode or not.
 	 */
 	public var playCutscenes:Bool = isStoryMode;
@@ -1021,7 +1026,7 @@ class PlayState extends MusicBeatState
 
 		// PRECACHING
 		#if REGION
-		for (content in Paths.getFolderContent('images/game/score/', true, BOTH))
+		for (content in Paths.getFolderContent('images/ui/', true, BOTH))
 		{
 			graphicCache.cache(Paths.getPath(content));
 		}
@@ -1030,7 +1035,8 @@ class PlayState extends MusicBeatState
 		{
 			FlxSoundData.fromAssetKey(Paths.sound('missnote' + Std.string(i)), false);
 		}
-		FlxG.sound.load(Paths.sound("mine"));
+
+		FlxSoundData.fromAssetKey(Paths.sound("mine"), false);
 		#end
 
 		// STRUMS & NOTES INITIALIZATION
@@ -1089,7 +1095,8 @@ class PlayState extends MusicBeatState
 			var strXPos:Float = StrumLine.calculateStartingXPos(strOffset, strScale, strSpacing, keyCount);
 			var startingPos:FlxPoint = strumLine.strumPos != null ? FlxPoint.get(strumLine.strumPos[0] == 0 ? strXPos : strumLine.strumPos[0],
 				strumLine.strumPos[1]) : FlxPoint.get(strXPos, this.strumLine.y);
-			var strLine = new StrumLine(strumLine, chars, startingPos, strumLine.strumScale == null ? 1 : strumLine.strumScale, strumLine.type == 2 || (!coopMode
+			var strLine = new StrumLine(strumLine, chars, startingPos,
+				strumLine.strumScale == null ? 1 : strumLine.strumScale, strumLine.type == 2 || (!coopMode
 				&& !((strumLine.type == 1 && !opponentMode) || (strumLine.type == 0 && opponentMode))), strumLine.type != 1,
 				coopMode ? ((strumLine.type == 1) != opponentMode ? controlsP1 : controlsP2) : controls, strumLine.vocalsSuffix);
 			strLine.cameras = [camHUD];
@@ -1340,6 +1347,8 @@ class PlayState extends MusicBeatState
 			{
 				seenCutscene = true;
 			}
+
+			justExitedCutscene = true;
 
 			callback();
 		}
@@ -1856,16 +1865,7 @@ class PlayState extends MusicBeatState
 		persistentDraw = true;
 		paused = true;
 
-		// 1 / 1000 chance for Gitaroo Man easter egg
-		if (!chartingMode && e.allowGitaroo && FlxG.random.bool(Flags.GITAROO_CHANCE))
-		{
-			// gitaroo man easter egg
-			FlxG.switchState(new GitarooPause());
-		}
-		else
-		{
-			openSubState(new PauseSubState(null, null, e.excludeList));
-		}
+		openSubState(new PauseSubState(null, null, e.excludeList));
 
 		updateDiscordPresence();
 	}
@@ -1989,9 +1989,6 @@ class PlayState extends MusicBeatState
 		if (updateRatingStuff != null)
 			updateRatingStuff();
 
-		if (canAccessDebugMenus && chartingMode && controls.DEV_ACCESS)
-			FlxG.switchState(new funkin.editors.charter.Charter(SONG.meta.name, difficulty, variation, false));
-
 		if (Options.camZoomOnBeat && camZooming)
 		{
 			var beat = Conductor.instance.getBeats(camZoomingEvery, camZoomingInterval, camZoomingOffset);
@@ -2029,8 +2026,10 @@ class PlayState extends MusicBeatState
 		while (events.length > 0 && events.last().time <= Conductor.instance.songPosition)
 			executeEvent(events.pop());
 
-		if (controls.PAUSE && startedCountdown && canPause)
+		if (controls.PAUSE && startedCountdown && canPause && !inCutscene && !justExitedCutscene)
+		{
 			pauseGame();
+		}
 
 		if (generatedMusic)
 			moveCamera();
@@ -2056,6 +2055,8 @@ class PlayState extends MusicBeatState
 		super.update(elapsed);
 
 		scripts.callOne("postUpdate", elapsed);
+
+		justExitedCutscene = false;
 
 		if (skipping)
 			return;
@@ -2668,8 +2669,8 @@ class PlayState extends MusicBeatState
 
 		var event:NoteMissEvent = gameAndCharsEvent("onPlayerMiss",
 			EventManager.get(NoteMissEvent)
-				.recycle(note, -10, 1, muteVocalsOnMiss, hasNote ? -0.125 : -0.08, missSoundPath, missVolume, !hasNote, combo > 5, "sad", true, true, "miss",
-					strumLines.members[playerID].characters, playerID, hasNote ? note.noteType : null, directionID, 0, note.mine));
+				.recycle(note, -10, 1, note.mine ? false : muteVocalsOnMiss, hasNote ? -0.125 : -0.08, missSoundPath, missVolume, !hasNote, combo > 5, "sad",
+					true, true, "miss", strumLines.members[playerID].characters, playerID, hasNote ? note.noteType : null, directionID, 0, note.mine));
 		strumLine.onMiss.dispatch(event);
 		if (event.cancelled)
 		{
