@@ -2515,8 +2515,6 @@ class PlayState extends MusicBeatState
 		if (character != null)
 			character.stunned = true;
 
-		persistentUpdate = false;
-		persistentDraw = false;
 		paused = true;
 
 		vocals.stop();
@@ -2526,6 +2524,14 @@ class PlayState extends MusicBeatState
 			strumLine.vocals.stop();
 
 		deathCounter++;
+
+		//persistentUpdate = false;
+		openSubState(new DaveGameOver(curSongID, charToUse, event.x, event.y, event.isPlayer));
+
+		return;
+
+		persistentUpdate = false;
+		persistentDraw = false;
 
 		openSubState(new GameOverSubstate(event.x, event.y, event.deathCharID, event.isPlayer, event.gameOverSong, event.lossSFX, event.retrySFX));
 
